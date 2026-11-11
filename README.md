@@ -15,6 +15,7 @@ Aplikasi web untuk digitalisasi operasional **Bank Sampah Berseri** (Kelompok 8,
 | [API.md](./API.md) | Route HTTP & kontrak form (bukan REST) | Frontend & backend |
 | [DESIGN.md](./DESIGN.md) | Design system, token, spesifikasi tiap halaman | Frontend/UI |
 | [TODO.md](./TODO.md) | Roadmap implementasi per fase | Semua |
+| [PEMBAGIAN-TUGAS.md](./PEMBAGIAN-TUGAS.md) | Pembagian tugas 5 orang per domain & fase | Tim |
 | [TESTING.md](./TESTING.md) | Strategi dan matriks pengujian | QA/developer |
 | [SECURITY.md](./SECURITY.md) | Threat model dan kontrol keamanan | Developer |
 | [DECISIONS.md](./DECISIONS.md) | Catatan keputusan arsitektur (ADR) | Developer |

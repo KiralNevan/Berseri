@@ -41,7 +41,7 @@
 | T0.5 | Seed master | `db/seed.sql` | 6 jenis sampah + 5 pengaturan | S |
 | T0.6 | Seeder akun | `cmd/seed/main.go` | Admin & nasabah demo login; bcrypt cost 12 | S |
 | T0.7 | Renderer + layout + partials | `internal/handler/render.go`, `templates/layout.html`, `templates/partials/*` | Halaman contoh dirender; `rupiah`/`kg`/`tanggal` tersedia | M |
-| T0.8 | Static file server | `cmd/web/main.go`, `static/**` | `/static/css/app.css` 200; `Cache-Control` wajar | S |
+| T0.8 | Static file server | `cmd/web/main.go`, `static/**` | `/static/css/base.css` 200; `Cache-Control` wajar | S |
 | T0.9 | Halaman error + `gagal` | `internal/handler/errors.go`, `templates/error.html` | 404/409/500 dirender; detail internal tidak bocor | S |
 | T0.10 | Middleware dasar | `internal/middleware/{recover,logging,security}.go` | Panic → 500; header keamanan; log request + request ID | S |
 | T0.11 | Health check | `internal/handler/halaman.go` | `GET /healthz` JSON; DB gagal → 503 | S |
@@ -75,7 +75,7 @@ curl -i http://localhost:8080/login
 | T1.6 | Handler & template register | `internal/handler/auth.go`, `templates/auth/register.html` | Validasi email/password; 303 `/login?ok=registered` | M |
 | T1.7 | Logout | `internal/handler/auth.go` | POST → hapus cookie → 303 `/login?ok=logout` | S |
 | T1.8 | Rate limit login/register | `internal/middleware/ratelimit.go` | Percobaan ke-6 → 429 halaman error | S |
-| T1.9 | Shell + sidebar + flash | `templates/layout.html`, `templates/partials/{header,sidebar,flash}.html` | Menu sesuai role; item aktif; flash dari kode | M |
+| T1.9 | Shell + sidebar + flash | `templates/layout.html`, `templates/partials/{header,sidebar,footer,flash}.html` | Menu sesuai role; item aktif; flash dari kode | M |
 | T1.10 | Redirect root | `internal/handler/halaman.go` | `/` → `/admin`, `/nasabah/beranda`, atau `/login` | S |
 
 **Verifikasi fase:**
@@ -155,9 +155,9 @@ HAVING ABS(n.saldo - ledger) > 0.009;
 | ID | Task | File utama | Acceptance | Est |
 | --- | --- | --- | --- | --- |
 | T4.1 | Service pemilahan | `internal/service/pemilahan.go` | Validasi stok & total; alokasi biaya proporsional | L |
-| T4.2 | Handler + template pemilahan | `internal/handler/pemilahan.go`, `templates/admin/pemilahan/{form,list}.html` | Riwayat + total; error inline | L |
+| T4.2 | Handler + template pemilahan | `internal/handler/pemilahan.go`, `templates/admin/pemilahan/form.html` | Riwayat + total; error inline | L |
 | T4.3 | Service penjualan + HPP | `internal/service/penjualan.go` | `HPP = avg_cost × berat`; laba per detail; stok turun | L |
-| T4.4 | Handler + template penjualan | `internal/handler/penjualan.go`, `templates/admin/penjualan/{form,detail,list}.html` | `INV-...`; stok tersedia; 303 detail | L |
+| T4.4 | Handler + template penjualan | `internal/handler/penjualan.go`, `templates/admin/penjualan/{form,detail}.html` | `INV-...`; stok tersedia; 303 detail | L |
 | T4.5 | Halaman stok | `internal/handler/laporan.go`, `templates/admin/stok.html` | 3 KPI, filter, tabel, cetak | M |
 | T4.6 | Print styles | `static/css/pages.css` | Sidebar/tombol hilang saat cetak; A4 rapi | S |
 

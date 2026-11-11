@@ -75,7 +75,8 @@ berseri/
 │   │   ├── nasabah.go
 │   │   ├── sampah.go
 │   │   ├── transaksi.go
-│   │   └── laporan.go
+│   │   ├── laporan.go
+│   │   └── pengaturan.go
 │   ├── repository/
 │   │   ├── tx.go                   # DBTX, WithTx
 │   │   ├── user.go
@@ -102,7 +103,7 @@ berseri/
 │   ├── handler/
 │   │   ├── render.go               # Renderer + FuncMap
 │   │   ├── errors.go               # gagal, halaman error
-│   │   ├── halaman.go              # redirect beranda
+│   │   ├── halaman.go              # redirect, beranda admin, health
 │   │   ├── auth.go
 │   │   ├── nasabah.go
 │   │   ├── sampah.go
@@ -111,6 +112,7 @@ berseri/
 │   │   ├── penjualan.go
 │   │   ├── laporan.go
 │   │   ├── pengaturan.go
+│   │   ├── iuran.go
 │   │   └── cron.go
 │   └── middleware/
 │       ├── logging.go
@@ -234,6 +236,8 @@ Jika validasi gagal, handler **tidak redirect**; ia merender ulang form dengan s
 5. `Auth` — muat sesi; redirect ke `/login?next=...` bila belum login.
 6. `RequireRole` — admin/nasabah.
 7. Handler.
+
+`next` hanya boleh path internal (mulai `/`, bukan `//` atau URL absolut); jika tidak valid, jatuh ke beranda role.
 
 ## 8. Repository & transaksi
 
@@ -368,7 +372,7 @@ type AppError struct {
 - `internal/handler/render.go` mem-parse `layout.html` + partials + satu file halaman per halaman.
 - `auth_layout.html` dipakai untuk login/register (tanpa sidebar).
 - `Renderer.Tampil(w, r, file, status, data)` merender ke `bytes.Buffer` dahulu; error template tidak menghasilkan halaman setengah jadi.
-- `FuncMap`: `rupiah`, `kg`, `tanggal`, `tanggal_panjang`, `persen`, `add`, `seq`.
+- `FuncMap`: `rupiah`, `rupiah2`, `kg`, `tanggal`, `tanggal_panjang`, `persen`, `add`, `seq`.
 - `PageData` berisi `Title`, `Active`, `User`, `Flash`; view model halaman menyematkan `PageData`.
 - `html/template` otomatis meng-escape. **Jangan** memakai `template.HTML` untuk data pengguna.
 - `template.JS` hanya untuk data grafik yang sudah di-`json.Marshal` (aman karena `<`, `>`, `&` di-escape).

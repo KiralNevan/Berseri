@@ -51,7 +51,7 @@ go-produk/
 | `middleware.Logging` | `middleware.Logging` + `Recover`, `Auth`, `RequireRole`, `Security` |
 | `db/schema.sql` | `db/schema.sql` + `db/seed.sql` |
 | Soft delete `deleted_at` | `nasabah` dan `jenis_sampah` |
-| Helper `rupiah(int)` | `rupiah`, `kg`, `tanggal`, `persen` di `FuncMap` |
+| Helper `rupiah(int)` | `rupiah`, `rupiah2`, `kg`, `tanggal`, `tanggal_panjang`, `persen` di `FuncMap` |
 | PRG: `http.Redirect` 303 setelah POST | Semua form POST |
 | `gagal(w, err)` memetakan error | `gagal(w, r, err)` + re-render form untuk validasi |
 | `ValidasiError` di service | `ValidasiError` + `AppError` domain |

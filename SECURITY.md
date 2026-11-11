@@ -200,6 +200,7 @@ form-action 'self';
 | S-10 | Brute force | Rate limit + pesan generik + monitoring |
 | S-11 | Backup bocor | Enkripsi, akses terbatas, retensi |
 | S-12 | Akses langsung file `.env`/`db/` | Di luar web root; hanya `/static/` disajikan; permission 600 |
+| S-13 | Open redirect lewat `?next=` | Hanya path internal (mulai `/`, tanpa `//`/skema) yang diterima |
 
 ## 7. Checklist sebelum rilis
 
@@ -213,6 +214,7 @@ form-action 'self';
 - [ ] Header keamanan & CSP terpasang (tanpa CDN).
 - [ ] Rate limit login/register aktif.
 - [ ] Origin check POST aktif.
+- [ ] `next` hanya menerima path internal.
 - [ ] Error 500 tidak membocorkan stack trace.
 - [ ] Log tidak memuat password/cookie.
 - [ ] Backup berjalan & restore diuji.
@@ -254,3 +256,4 @@ form-action 'self';
 | Body besar | 2 MB | `413` |
 | Method salah | `PUT /admin/setoran` | `405` |
 | Flash injection | `?ok=<script>` | Tidak dirender; kode tak dikenal diabaikan |
+| Open redirect | `/login?next=https://evil` | Diabaikan; redirect internal |

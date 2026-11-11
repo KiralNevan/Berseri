@@ -79,7 +79,7 @@ Gunakan `t.Cleanup` atau helper `setupTestDB(t)` yang menjalankan truncate sebel
 | U-23 | Iuran melewati nonaktif | nasabah nonaktif | tidak diproses |
 | U-24 | Pembulatan | 1,005 kg × 1.300 | 1.306,50 (round half up) |
 | U-25 | Soft delete | hapus nasabah tanpa transaksi | `deleted_at` terisi; list default tidak memuat |
-| U-26 | Duplikat jenis setoran | dua baris jenis sama | digabung/ditolak sesuai service; tidak ada detail ganda |
+| U-26 | Duplikat jenis setoran | dua baris jenis sama | digabung (jumlah berat); tidak ada detail ganda |
 | U-27 | Duplikat jenis pemilahan/penjualan | dua baris jenis sama | `VALIDATION_ERROR` |
 
 ### 3.2 Contoh test Go — setoran & tunggakan
