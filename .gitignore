@@ -1,0 +1,10 @@
+.env
+*.exe
+*.test
+*.out
+coverage.out
+bin/
+tmp/
+*.log
+.DS_Store
+Thumbs.db

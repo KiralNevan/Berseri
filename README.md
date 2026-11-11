@@ -2,7 +2,7 @@
 
 Aplikasi web untuk digitalisasi operasional **Bank Sampah Berseri** (Kelompok 8, Teknik Informatika, FMIPA, Universitas Negeri Semarang, 2026).
 
-> Status: **perencanaan**. Belum ada kode aplikasi. Dokumen di repositori ini adalah sumber kebenaran sebelum implementasi.
+> Status: **Fase 0 — scaffold**. Struktur folder, `go.mod`, dan `cmd/web` minimal sudah dibuat; fitur bisnis belum diimplementasikan. Dokumen di repositori ini tetap menjadi sumber kebenaran.
 
 ## Daftar dokumen
 
