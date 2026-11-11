@@ -6,7 +6,7 @@ Dokumen ini wajib dibaca oleh agen AI dan kontributor sebelum mengubah kode. Atu
 
 ## 1. Status proyek
 
-Repositori berisi **dokumen perencanaan**. Implementasi dimulai dari [TODO.md](./TODO.md) Fase 0. Arsitektur mengikuti proyek rujukan `go-produk` (lihat [REFERENCE.md](./REFERENCE.md)): **server-side rendering** dengan `html/template`, bukan SPA/REST API.
+Repositori berisi **dokumen perencanaan** dan **scaffold Fase 0** (`go.mod`, `cmd/web`, struktur folder). Implementasi fitur dimulai dari [TODO.md](./TODO.md) Fase 0. Arsitektur mengikuti proyek rujukan `go-produk` (lihat [REFERENCE.md](./REFERENCE.md)): **server-side rendering** dengan `html/template`, bukan SPA/REST API.
 
 ## 2. Urutan membaca
 
