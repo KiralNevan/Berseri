@@ -19,6 +19,7 @@ Repositori berisi **dokumen perencanaan**. Implementasi dimulai dari [TODO.md](.
 7. [DESIGN.md](./DESIGN.md) — UI & token.
 8. [TODO.md](./TODO.md) — urutan task.
 9. [DECISIONS.md](./DECISIONS.md) — keputusan yang sudah dikunci.
+10. [PEMBAGIAN-TUGAS.md](./PEMBAGIAN-TUGAS.md) — pembagian tugas tim.
 
 `Rancangan Berseri.md` adalah dokumen akademik sumber. **Jangan mengubahnya** kecuali diminta eksplisit.
 

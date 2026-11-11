@@ -48,7 +48,7 @@
 | T6.7 | `Dockerfile`, `docker-compose.yml` | `docker compose up` jalan |
 | T6.8 | `deploy/*` systemd + cron iuran | Timer memanggil `/cron/iuran-bulanan` |
 
-**File milik A:** `cmd/web/**`, `internal/config/**`, `internal/auth/**`, `internal/middleware/**`, `templates/layout.html`, `templates/partials/**`, `templates/error.html`, `db/schema.sql`, `db/seed.sql`, `cmd/seed/**`.
+**File milik A:** `cmd/web/**`, `internal/config/**`, `internal/auth/**`, `internal/middleware/**`, `templates/layout.html`, `templates/auth_layout.html`, `templates/partials/**`, `templates/error.html`, `db/schema.sql`, `db/seed.sql`, `cmd/seed/**`.
 
 ---
 
@@ -59,7 +59,7 @@
 | Task | Deliverable | Acceptance |
 | --- | --- | --- |
 | T2.1 | `internal/repository/nasabah.go` | List/search/pagination; `GetForUpdate`; filter `deleted_at IS NULL` |
-| T2.2 | `internal/service/nasabah.go` | Nomor rekening otomatis; guard hapus 409 |
+| T2.2 | `internal/service/nasabah.go` | Nomor rekening otomatis; guard hapus konflik |
 | T2.3 | `internal/handler/nasabah.go`, `templates/admin/nasabah/{list,form,detail}.html` | CRUD + search + status; error inline |
 | T2.4–T2.5 | Repo & service jenis sampah | `GetManyForUpdate` urut `id ASC`; kode unik; snapshot aman |
 | T2.6 | `internal/handler/sampah.go`, `templates/admin/jenis/{list,form}.html` | CRUD + filter kategori; hapus guard |
@@ -121,7 +121,7 @@ HAVING ABS(n.saldo - ledger) > 0.009;
 | T4.6 | `static/css/pages.css` | Sidebar/tombol hilang saat cetak; A4 rapi |
 | T6.2 | Integration test gudang | Stok tidak negatif; `laba header = Σ detail` |
 
-**File milik D:** `internal/{service,handler}/{pemilahan,penjualan}.go`, `templates/admin/{pemilahan,penjualan,stok}/**`, `static/css/pages.css`.
+**File milik D:** `internal/{service,handler}/{pemilahan,penjualan}.go`, `templates/admin/pemilahan/form.html`, `templates/admin/penjualan/{form,detail}.html`, `templates/admin/stok.html`, `static/css/pages.css`.
 
 **Dependensi:** butuh `jenis_sampah.stok_kg`, `nilai_stok`, dan `avg_cost` dari C (T3.4) sebelum T4.1/T4.3.
 
@@ -139,7 +139,7 @@ HAVING ABS(n.saldo - ledger) > 0.009;
 | T5.4 | `templates/admin/laporan.html` | Filter periode, 4 KPI, tabel, bar chart |
 | T5.5 | Chart.js vendored + `charts.js` | Tanpa CDN; fallback tabel tanpa JS |
 | T5.6 | Pengaturan | GET/POST; validasi angka |
-| T6.1 | Koordinasi 20 unit test | Semua kasus TESTING.md lulus |
+| T6.1 | Koordinasi seluruh unit test (U-01–U-27) | Semua kasus TESTING.md lulus |
 | T6.4 | Audit keamanan | Checklist SECURITY.md terpenuhi |
 | T6.5 | Responsif & a11y | 360/768/1280; keyboard; kontras |
 | T6.6 | Seed demo lengkap | Dashboard & laporan berisi data contoh |
@@ -184,7 +184,7 @@ T0 → T1 (A) ─┬─► T2 (B) ──► T3 (C) ──► T4 (D) ──► T5
 | `cmd/web/main.go` (wiring) | **A** | Orang lain mengirim konstruktor; hanya A menyambung route |
 | `db/schema.sql`, `db/seed.sql` | **A** | Perubahan skema lewat usulan ke A |
 | `templates/layout.html`, `templates/partials/**` | **A** | B/C/D/E hanya mengisi `{{define "content"}}` |
-| `static/css/app.css` | **A** (base), **E** (komponen laporan) | Section terpisah, hindari timpa |
+| `static/css/{tokens,base,layout,components,pages}.css` | **A** (base/layout), **E** (komponen laporan), **D** (pages/cetak) | Section terpisah, hindari timpa |
 | `static/js/app.js` | **B** (form master), **C/D** (baris setoran/pemilahan/penjualan) | Fungsi terpisah; sepakati nama helper |
 | `templates/admin/stok.html` | **D** (tabel & print), **E** (KPI/laporan) | D pemilik file; E mengirim partial KPI |
 
