@@ -222,13 +222,13 @@ Mockup membutuhkan grafik garis dan batang. CDN menambah dependensi jaringan dan
 
 ---
 
-## ADR-009 — Go stdlib + tiga dependensi
+## ADR-009 — Go stdlib + dependensi minimal
 
 **Tanggal:** 11 Nov 2026
 **Status:** Diterima
 
 ### Konteks
-Butuh router, driver MySQL, hash kata sandi, decimal, dan pembacaan `.env`.
+Butuh router, driver MySQL, hash kata sandi, decimal, pembacaan `.env`, dan assertion test.
 
 ### Keputusan
 - Router: `net/http` Go 1.22 (`GET /admin/nasabah/{id}`).
@@ -236,6 +236,7 @@ Butuh router, driver MySQL, hash kata sandi, decimal, dan pembacaan `.env`.
 - Password: `golang.org/x/crypto/bcrypt`.
 - Decimal: `github.com/shopspring/decimal`.
 - Env: `github.com/joho/godotenv`.
+- Test: `github.com/stretchr/testify` (**test-only**, tidak masuk binary produksi).
 
 Tidak memakai ORM, tidak memakai framework web.
 

@@ -200,8 +200,11 @@ Jangan log password, cookie, token, atau alamat lengkap.
 - Data grafik: `{{ .ChartJSON }}` bertipe `template.JS` dari `json.Marshal`.
 - Format angka lewat `FuncMap`:
   - `{{ rupiah .Saldo }}` → `Rp 26.150`
+  - `{{ rupiah2 .Nilai }}` → `Rp 1.300,50`
   - `{{ kg .Berat }}` → `12,5 kg`
   - `{{ tanggal .Tanggal }}` → `02 Nov 2026`
+  - `{{ tanggal_panjang .Tanggal }}` → `02 Nov 2026 09:15`
+  - `{{ persen .Margin }}` → `20,5%`
 - Form:
   - `method="post"` dan `action` eksplisit.
   - Label `for` + `id`; error di bawah field.

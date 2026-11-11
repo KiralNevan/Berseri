@@ -447,7 +447,7 @@ Format utama dilakukan server lewat `FuncMap` template; JS hanya untuk ringkasan
 | Rupiah desimal | `{{ rupiah2 .Nilai }}` (bila perlu) | `Rp 1.300,50` |
 | Berat | `{{ kg .Berat }}` | `12,5 kg` |
 | Tanggal pendek | `{{ tanggal .Tanggal }}` | `02 Nov 2026` |
-| Tanggal panjang | `{{ tanggalPanjang .Tanggal }}` | `02 Nov 2026 09:15` |
+| Tanggal panjang | `{{ tanggal_panjang .Tanggal }}` | `02 Nov 2026 09:15` |
 | Persentase | `{{ persen .Margin }}` | `20,5%` |
 | Kosong | `—` | `—` |
 | Nominal keluar | tanda minus + merah | `−Rp 15.000` |

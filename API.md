@@ -242,7 +242,7 @@ Handler menyiapkan:
 | --- | --- | --- |
 | `nasabah_id` | ya | Integer, nasabah aktif |
 | `tanggal` | tidak | `YYYY-MM-DD`; default hari ini |
-| `jenis_sampah_id[]` | ya | ≥ 1 baris, jenis aktif |
+| `jenis_sampah_id[]` | ya | ≥ 1 baris, jenis aktif; duplikat digabung |
 | `berat_kg[]` | ya | > 0, 2 desimal, jumlah sama dengan jenis |
 | `catatan` | tidak | ≤ 255 |
 

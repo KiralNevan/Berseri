@@ -230,6 +230,7 @@ CREATE TABLE setoran (
     total_nilai         DECIMAL(12,2) NOT NULL,
     potongan_tunggakan  DECIMAL(12,2) NOT NULL DEFAULT 0.00,
     saldo_masuk         DECIMAL(12,2) NOT NULL,
+    catatan             VARCHAR(255) NULL,
     tanggal             DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     created_by          INT UNSIGNED NULL,
     UNIQUE KEY uq_setoran_no (no_setoran),
@@ -425,7 +426,7 @@ Akun demo dibuat oleh `go run ./cmd/seed` karena hash bcrypt tidak praktis ditul
 | Setoran | `STR-YYYYMMDD-NNNN` | `STR-20261102-0001` |
 | Faktur | `INV-YYYYMMDD-NNNN` | `INV-20261102-0001` |
 
-Tanggal memakai zona `APP_TZ` (default Asia/Jakarta), bukan UTC.
+Tanggal pada **nomor dokumen** memakai zona `APP_TZ` (default Asia/Jakarta). Timestamp transaksi (`tanggal`, `created_at`) tetap disimpan UTC.
 
 ### 5.2 Increment atomik
 
@@ -531,6 +532,8 @@ ORDER BY laba DESC;
 
 ### 7.6 Dashboard admin
 
+> Timestamp disimpan UTC. Pengelompokan harian/bulanan memakai WIB; contoh memakai offset `+07:00`. Service mengganti offset sesuai `APP_TZ` dan menghitung batas rentang dalam UTC.
+
 ```sql
 -- Keuntungan bulan berjalan
 SELECT COALESCE(SUM(total_nilai),0) AS pendapatan,
@@ -549,25 +552,26 @@ SELECT COALESCE(SUM(saldo),0) AS total_saldo,
        COALESCE(SUM(tunggakan),0) AS total_tunggakan
 FROM nasabah WHERE is_active = 1 AND deleted_at IS NULL;
 
--- Setoran 7 hari
-SELECT DATE(tanggal) AS hari, SUM(sd.berat_kg) AS berat
+-- Setoran 7 hari (WIB)
+SELECT DATE(CONVERT_TZ(s.tanggal, '+00:00', '+07:00')) AS hari,
+       SUM(sd.berat_kg) AS berat
 FROM setoran s
 JOIN setoran_detail sd ON sd.setoran_id = s.id
 WHERE s.tanggal >= ?
-GROUP BY DATE(tanggal)
+GROUP BY hari
 ORDER BY hari;
 ```
 
 ### 7.7 Kontribusi nasabah per bulan
 
 ```sql
-SELECT DATE_FORMAT(s.tanggal, '%Y-%m') AS bulan,
+SELECT DATE_FORMAT(CONVERT_TZ(s.tanggal, '+00:00', '+07:00'), '%Y-%m') AS bulan,
        SUM(sd.berat_kg) AS berat
 FROM setoran s
 JOIN setoran_detail sd ON sd.setoran_id = s.id
 WHERE s.nasabah_id = ?
   AND s.tanggal >= ?
-GROUP BY DATE_FORMAT(s.tanggal, '%Y-%m')
+GROUP BY bulan
 ORDER BY bulan;
 ```
 
@@ -591,7 +595,7 @@ FOR UPDATE;
 ## 8. Strategi skema & migrasi
 
 - Instalasi awal: `db/schema.sql`, lalu `db/seed.sql`.
-- Perubahan setelah rilis: file bernomor di `db/migrations/` (`001_*.sql`, `002_*.sql`, dst.).
+- Perubahan setelah rilis: buat folder `db/migrations/` dan simpan file bernomor (`001_*.sql`, `002_*.sql`, dst.).
 - Forward-only; **jangan edit file yang sudah dijalankan**.
 - Terapkan manual (`mysql < file`) atau lewat `cmd/migrate` (fase 1.1).
 - Setiap migrasi harus idempoten bila memungkinkan (`IF NOT EXISTS`, `INSERT IGNORE`).
