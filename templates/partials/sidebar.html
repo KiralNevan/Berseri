@@ -1,0 +1,81 @@
+{{define "sidebar"}}
+<aside class="sidebar" data-sidebar aria-label="Navigasi utama">
+  <a class="sidebar-brand" href="/">
+    <img src="/static/assets/logo.svg" alt="" width="32" height="32">
+    <span class="sidebar-brand-text">
+      <strong>Berseri</strong>
+      <small>Bank Sampah</small>
+    </span>
+  </a>
+
+  {{if .User.ID}}
+    {{if eq .User.Role "admin"}}
+      <nav class="nav" aria-label="Menu admin">
+        <p class="nav-section">Utama</p>
+        <a class="nav-item{{if eq .Active "beranda"}} is-active{{end}}" href="/admin">
+          <span class="nav-dot" aria-hidden="true"></span>Beranda
+        </a>
+        <a class="nav-item{{if eq .Active "nasabah"}} is-active{{end}}" href="/admin/nasabah">
+          <span class="nav-dot" aria-hidden="true"></span>Nasabah
+        </a>
+
+        <p class="nav-section">Data master</p>
+        <a class="nav-item{{if eq .Active "jenis"}} is-active{{end}}" href="/admin/jenis">
+          <span class="nav-dot" aria-hidden="true"></span>Jenis &amp; Harga
+        </a>
+
+        <p class="nav-section">Transaksi</p>
+        <a class="nav-item{{if eq .Active "setoran"}} is-active{{end}}" href="/admin/setoran">
+          <span class="nav-dot" aria-hidden="true"></span>Setoran
+        </a>
+        <a class="nav-item{{if eq .Active "pemilahan"}} is-active{{end}}" href="/admin/pemilahan">
+          <span class="nav-dot" aria-hidden="true"></span>Pemilahan
+        </a>
+        <a class="nav-item{{if eq .Active "penjualan"}} is-active{{end}}" href="/admin/penjualan">
+          <span class="nav-dot" aria-hidden="true"></span>Penjualan
+        </a>
+
+        <p class="nav-section">Laporan</p>
+        <a class="nav-item{{if eq .Active "stok"}} is-active{{end}}" href="/admin/stok">
+          <span class="nav-dot" aria-hidden="true"></span>Stok Gudang
+        </a>
+        <a class="nav-item{{if eq .Active "laporan"}} is-active{{end}}" href="/admin/laporan">
+          <span class="nav-dot" aria-hidden="true"></span>Laporan Keuangan
+        </a>
+
+        <p class="nav-section">Pengaturan</p>
+        <a class="nav-item{{if eq .Active "pengaturan"}} is-active{{end}}" href="/admin/pengaturan">
+          <span class="nav-dot" aria-hidden="true"></span>Pengaturan
+        </a>
+      </nav>
+    {{else}}
+      <nav class="nav" aria-label="Menu nasabah">
+        <p class="nav-section">Menu</p>
+        <a class="nav-item{{if eq .Active "beranda"}} is-active{{end}}" href="/nasabah/beranda">
+          <span class="nav-dot" aria-hidden="true"></span>Beranda
+        </a>
+        <a class="nav-item{{if eq .Active "tabungan"}} is-active{{end}}" href="/nasabah/tabungan">
+          <span class="nav-dot" aria-hidden="true"></span>Buku Tabungan
+        </a>
+        <a class="nav-item{{if eq .Active "profil"}} is-active{{end}}" href="/nasabah/profil">
+          <span class="nav-dot" aria-hidden="true"></span>Data Nasabah
+        </a>
+        <a class="nav-item{{if eq .Active "layanan"}} is-active{{end}}" href="/nasabah/layanan">
+          <span class="nav-dot" aria-hidden="true"></span>Informasi Layanan
+        </a>
+      </nav>
+    {{end}}
+
+    <form class="sidebar-logout" method="post" action="/logout">
+      <button class="nav-item nav-logout" type="submit">
+        <span class="nav-dot" aria-hidden="true"></span>Keluar
+      </button>
+    </form>
+  {{else}}
+    <div class="sidebar-guest">
+      <p>Belum masuk.</p>
+      <a class="btn btn-accent btn-block" href="/login">Masuk</a>
+    </div>
+  {{end}}
+</aside>
+{{end}}

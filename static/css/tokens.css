@@ -1,0 +1,72 @@
+:root {
+  /* Brand */
+  --c-brand-950: #07231A;
+  --c-brand-900: #0B2F22;
+  --c-brand-800: #0E3B2A;
+  --c-brand-700: #14503A;
+  --c-brand-600: #1E7A52;
+  --c-mint-500: #4CC38A;
+  --c-mint-200: #BFE9D3;
+  --c-mint-100: #DDF3E4;
+  --c-mint-50: #EEF8F1;
+  --c-lime-400: #C5F433;
+  --c-lime-300: #D8FF6E;
+  --c-amber-400: #F2B705;
+  --c-amber-100: #FFF3D1;
+  --c-red-500: #D64545;
+  --c-red-100: #FBE3E3;
+  --c-blue-500: #2F80ED;
+  --c-blue-100: #E3EEFD;
+
+  /* Netral */
+  --c-ink-900: #1B2A22;
+  --c-ink-700: #3D4F45;
+  --c-ink-500: #6B7C72;
+  --c-ink-300: #A7B5AC;
+  --c-line: #DCE6DE;
+  --c-bg: #F5F7F4;
+  --c-surface: #FFFFFF;
+
+  /* Tipografi */
+  --font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-md: 16px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --text-2xl: 28px;
+  --text-3xl: 34px;
+  --text-4xl: 40px;
+
+  /* Spasi */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* Bayangan */
+  --shadow-sm: 0 1px 2px rgba(11, 47, 34, .06);
+  --shadow-md: 0 8px 24px rgba(11, 47, 34, .08);
+  --shadow-lg: 0 20px 48px rgba(11, 47, 34, .16);
+
+  /* Fokus */
+  --focus-ring: 0 0 0 3px rgba(76, 195, 138, .45);
+
+  /* Layout */
+  --sidebar-w: 240px;
+  --topbar-h: 72px;
+  --content-max: 1200px;
+}
