@@ -1,0 +1,9 @@
+{{define "flash"}}
+{{with .Flash}}
+<div class="flash flash-{{.Kind}}" role="status" aria-live="polite">
+  <span class="flash-dot" aria-hidden="true"></span>
+  <p>{{.Pesan}}</p>
+  <button class="flash-close" type="button" data-flash-close aria-label="Tutup pemberitahuan">&times;</button>
+</div>
+{{end}}
+{{end}}

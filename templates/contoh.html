@@ -1,0 +1,64 @@
+{{define "content"}}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Fondasi G1</p>
+    <h2 class="page-title">Fondasi siap dipakai</h2>
+    <p class="page-lead">Schema, koneksi DB, renderer, layout, dan format angka sudah terpasang. Halaman fitur dapat mulai dikerjakan paralel.</p>
+  </div>
+  <a class="btn btn-primary" href="/healthz">Cek health</a>
+</section>
+
+<div class="grid-3">
+  <article class="card">
+    <p class="card-label">Rupiah</p>
+    <p class="card-value">{{.Rupiah}}</p>
+    <p class="card-meta">tanpa desimal, pemisah ribuan</p>
+  </article>
+  <article class="card">
+    <p class="card-label">Rupiah desimal</p>
+    <p class="card-value">{{.Rupiah2}}</p>
+    <p class="card-meta">dua angka di belakang koma</p>
+  </article>
+  <article class="card">
+    <p class="card-label">Berat</p>
+    <p class="card-value">{{.Berat}}</p>
+    <p class="card-meta">koma desimal, satuan kg</p>
+  </article>
+  <article class="card">
+    <p class="card-label">Tanggal</p>
+    <p class="card-value">{{.Tanggal}}</p>
+    <p class="card-meta">zona waktu Asia/Jakarta</p>
+  </article>
+  <article class="card">
+    <p class="card-label">Tanggal &amp; waktu</p>
+    <p class="card-value">{{.TanggalPanjang}}</p>
+    <p class="card-meta">format panjang</p>
+  </article>
+  <article class="card">
+    <p class="card-label">Persentase</p>
+    <p class="card-value">{{.Persen}}</p>
+    <p class="card-meta">margin laba</p>
+  </article>
+</div>
+
+<section class="card card-panel">
+  <h3>Yang sudah tersedia</h3>
+  <ul class="check-list">
+    <li><code>db/schema.sql</code> dan <code>db/seed.sql</code></li>
+    <li><code>internal/config</code> — validasi env saat start</li>
+    <li><code>internal/repository/tx.go</code> — <code>DBTX</code> dan <code>WithTx</code></li>
+    <li><code>internal/handler/render.go</code> — layout, partial, FuncMap</li>
+    <li><code>internal/middleware</code> — <code>UserDari</code>, <code>WajibLogin</code>, <code>WajibRole</code></li>
+    <li>Shell admin/nasabah, flash, dan halaman error</li>
+  </ul>
+</section>
+
+<section class="card card-panel">
+  <h3>Berikutnya</h3>
+  <p class="muted">G2: login, register, logout, rate limit, dan redirect root. Setelah itu setiap domain mengisi repository, service, handler, dan templatenya.</p>
+  <div class="row-actions">
+    <a class="btn btn-secondary" href="/login">Halaman login (G2)</a>
+    <a class="btn btn-secondary" href="/admin">Beranda admin (G2)</a>
+  </div>
+</section>
+{{end}}
