@@ -1,3 +1,50 @@
+.page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.page-title {
+  margin-top: var(--space-1);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+
+.page-lead {
+  margin-top: var(--space-2);
+  max-width: 62ch;
+  color: var(--c-ink-500);
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-4);
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+@media (max-width: 640px) {
+  .page-head {
+    flex-direction: column;
+  }
+
+  .page-title {
+    font-size: var(--text-xl);
+  }
+}
+
+/* ==========================================================================
+   CETAK (print) — dimiliki Orang D (stok, laporan, cetak)
+   ========================================================================== */
 @page {
   size: A4 portrait;
   margin: 15mm;
@@ -15,7 +62,9 @@
 
 @media print {
   .sidebar,
+  .sidebar-backdrop,
   .topbar,
+  .footer,
   .no-print,
   .skip-link,
   .flash,
