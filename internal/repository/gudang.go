@@ -142,18 +142,13 @@ func (GudangRepo) SetStok(ctx context.Context, db DBTX, id int64, stokKg, nilaiS
 
 func (GudangRepo) NomorBerikutnya(ctx context.Context, db DBTX, nama string) (int64, error) {
 	if _, err := db.ExecContext(ctx,
-		`INSERT IGNORE INTO counters (name, value) VALUES (?, 0)`, nama); err != nil {
-		return 0, fmt.Errorf("siapkan counter: %w", err)
+		`INSERT INTO counters (name, value) VALUES (?, LAST_INSERT_ID(1))
+		 ON DUPLICATE KEY UPDATE value = LAST_INSERT_ID(value + 1)`, nama); err != nil {
+		return 0, fmt.Errorf("naikkan counter: %w", err)
 	}
 	var nilai int64
-	if err := db.QueryRowContext(ctx,
-		`SELECT value FROM counters WHERE name = ? FOR UPDATE`, nama).Scan(&nilai); err != nil {
-		return 0, fmt.Errorf("kunci counter: %w", err)
-	}
-	nilai++
-	if _, err := db.ExecContext(ctx,
-		`UPDATE counters SET value = ? WHERE name = ?`, nilai, nama); err != nil {
-		return 0, fmt.Errorf("naikkan counter: %w", err)
+	if err := db.QueryRowContext(ctx, `SELECT LAST_INSERT_ID()`).Scan(&nilai); err != nil {
+		return 0, fmt.Errorf("baca counter: %w", err)
 	}
 	return nilai, nil
 }

@@ -35,7 +35,7 @@ func (s *PenjualanService) Catat(ctx context.Context, in model.PenjualanInput, a
 		}
 
 		hari := in.Tanggal.In(lokasiWIBGudang()).Format("20060102")
-		urut, err := s.Store.NomorBerikutnya(ctx, db, "INV-"+hari)
+		urut, err := s.Store.NomorBerikutnya(ctx, db, "faktur: "+hari)
 		if err != nil {
 			return err
 		}
