@@ -1,0 +1,124 @@
+@page {
+  size: A4 portrait;
+  margin: 15mm;
+
+  @bottom-center {
+    content: "Halaman " counter(page);
+    font-size: 9pt;
+    color: #555;
+  }
+}
+
+.print-only {
+  display: none;
+}
+
+@media print {
+  .sidebar,
+  .topbar,
+  .no-print,
+  .skip-link,
+  .flash,
+  nav,
+  button,
+  .btn {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    font-size: 11pt;
+  }
+
+  main,
+  .content {
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    background: #fff !important;
+    max-width: none !important;
+  }
+
+  .card {
+    box-shadow: none !important;
+    border: 0 !important;
+    background: #fff !important;
+    padding: 0 !important;
+  }
+
+  a {
+    color: #000 !important;
+    text-decoration: none !important;
+  }
+
+  .print-header {
+    display: block;
+    margin-bottom: 8mm;
+    padding-bottom: 4mm;
+    border-bottom: 1pt solid #000;
+  }
+
+  .print-header img {
+    height: 14mm;
+    width: auto;
+  }
+
+  .print-header h1 {
+    margin: 2mm 0 0;
+    font-size: 16pt;
+  }
+
+  .print-header p {
+    margin: 1mm 0 0;
+    font-size: 10pt;
+    color: #333;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    border: 0.5pt solid #777;
+    padding: 2mm 3mm;
+    text-align: left;
+  }
+
+  th {
+    background: #eee !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  td.angka,
+  th.angka {
+    text-align: right;
+  }
+
+  thead {
+    display: table-header-group; 
+  }
+
+  tfoot {
+    display: table-footer-group;
+    font-weight: 700;
+  }
+
+  tr {
+    break-inside: avoid; 
+  }
+
+  .badge {
+    background: #fff !important;
+    color: #000 !important;
+    border: 0.5pt solid #777;
+  }
+}
