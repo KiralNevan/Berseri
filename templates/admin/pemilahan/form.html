@@ -1,0 +1,148 @@
+{{define "content"}}
+<link rel="stylesheet" href="/static/css/gudang.css">
+
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Gudang</p>
+    <h2 class="page-title">Pemilahan sampah</h2>
+    <p class="page-lead">Pecah sampah campur menjadi jenis terpilah. Biaya bahan campur dibagi ke setiap hasil sesuai beratnya. Residu tidak masuk stok.</p>
+  </div>
+</section>
+
+{{if .Error}}
+<div class="flash flash-error" role="alert">
+  <span class="flash-dot" aria-hidden="true"></span>
+  <p>{{.Error}}</p>
+</div>
+{{end}}
+
+<form method="post" action="/admin/pemilahan" class="form-split" data-pemilahan>
+  <section class="card card-panel" aria-labelledby="judul-campur">
+    <h3 class="card-title" id="judul-campur">Sampah campur diproses</h3>
+
+    <div class="field">
+      <label for="jenis_sampah_campur_id">Jenis sampah campur</label>
+      <select id="jenis_sampah_campur_id" name="jenis_sampah_campur_id" required>
+        <option value="">Pilih jenis campur</option>
+        {{range .JenisCampur}}
+        <option value="{{.ID}}"{{if eq (printf "%d" .ID) $.Form.JenisCampurID}} selected{{end}}>{{.Nama}} — stok {{kg .StokKg}}</option>
+        {{end}}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="berat_campur_kg">Berat diproses (kg)</label>
+      <input id="berat_campur_kg" name="berat_campur_kg" type="text" inputmode="decimal" autocomplete="off" required value="{{.Form.BeratCampurKg}}">
+      <span class="field-hint">Tidak boleh melebihi stok. Gunakan koma atau titik untuk desimal, maksimal 2 angka.</span>
+    </div>
+
+    <div class="field">
+      <label for="berat_residu_kg">Residu (kg)</label>
+      <input id="berat_residu_kg" name="berat_residu_kg" type="text" inputmode="decimal" autocomplete="off" value="{{.Form.BeratResiduKg}}">
+      <span class="field-hint">Sampah yang tidak bisa dijual. Tidak masuk stok.</span>
+    </div>
+
+    <div class="field">
+      <label for="keterangan">Keterangan (opsional)</label>
+      <input id="keterangan" name="keterangan" type="text" maxlength="255" value="{{.Form.Keterangan}}">
+    </div>
+  </section>
+
+  <section class="card card-panel" aria-labelledby="judul-hasil" data-rows data-max="50">
+    <h3 class="card-title" id="judul-hasil">Hasil pemilahan</h3>
+
+    <div class="line-head" aria-hidden="true">
+      <span>Jenis hasil</span><span>Berat (kg)</span><span></span>
+    </div>
+
+    <div data-row-list>
+      {{range .Form.Hasil}}
+      <div class="line-row" data-row>
+        <div class="field">
+          <select name="jenis_sampah_id" aria-label="Jenis hasil">
+            <option value="">Pilih jenis</option>
+            {{$dipilih := .JenisID}}
+            {{range $.JenisHasil}}
+            <option value="{{.ID}}"{{if eq (printf "%d" .ID) $dipilih}} selected{{end}}>{{.Nama}}</option>
+            {{end}}
+          </select>
+        </div>
+        <div class="field">
+          <input name="berat_hasil_kg" type="text" inputmode="decimal" autocomplete="off" aria-label="Berat hasil (kg)" value="{{.BeratKg}}">
+        </div>
+        <button class="btn btn-secondary btn-sm line-remove" type="button" data-remove-row aria-label="Hapus baris">&times;</button>
+      </div>
+      {{end}}
+    </div>
+
+    <template data-row-template>
+      <div class="line-row" data-row>
+        <div class="field">
+          <select name="jenis_sampah_id" aria-label="Jenis hasil">
+            <option value="">Pilih jenis</option>
+            {{range .JenisHasil}}
+            <option value="{{.ID}}">{{.Nama}}</option>
+            {{end}}
+          </select>
+        </div>
+        <div class="field">
+          <input name="berat_hasil_kg" type="text" inputmode="decimal" autocomplete="off" aria-label="Berat hasil (kg)">
+        </div>
+        <button class="btn btn-secondary btn-sm line-remove" type="button" data-remove-row aria-label="Hapus baris">&times;</button>
+      </div>
+    </template>
+
+    <button class="btn btn-secondary btn-sm line-add" type="button" data-add-row>+ Tambah jenis</button>
+
+    <div class="summary" aria-live="polite">
+      <div class="summary-row"><span>Total hasil + residu</span><strong data-total-hasil>0 kg</strong></div>
+      <div class="summary-row"><span>Dibanding berat diproses</span><span class="badge badge-neutral" data-balance>Belum diisi</span></div>
+    </div>
+
+    <button class="btn btn-primary btn-block" type="submit" data-submit>Simpan pemilahan</button>
+  </section>
+</form>
+
+<section class="card card-panel" aria-labelledby="judul-riwayat">
+  <h3 class="card-title" id="judul-riwayat">Riwayat pemilahan</h3>
+  {{if .Riwayat}}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Tanggal</th>
+          <th>Campur diproses</th>
+          <th class="num">Berat</th>
+          <th>Hasil</th>
+          <th class="num">Residu</th>
+          <th class="num">Nilai dialokasikan</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Riwayat}}
+        <tr>
+          <td>{{tanggal_panjang .Tanggal}}</td>
+          <td>{{.JenisCampurNama}}{{if .Keterangan}}<br><span class="muted">{{.Keterangan}}</span>{{end}}</td>
+          <td class="num">{{kg .BeratCampurKg}}</td>
+          <td>{{range .Detail}}<div>{{.JenisNama}}: {{kg .BeratKg}}</div>{{end}}</td>
+          <td class="num">{{kg .BeratResiduKg}}</td>
+          <td class="num">{{rupiah .NilaiCampur}}</td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{if gt .Paging.TotalHalaman 1}}
+  <nav class="pager" aria-label="Halaman riwayat">
+    {{if .Paging.AdaSebelumnya}}<a class="btn btn-secondary btn-sm" href="?page={{.Paging.Sebelumnya}}">Sebelumnya</a>{{else}}<span></span>{{end}}
+    <span>Halaman {{.Paging.Halaman}} dari {{.Paging.TotalHalaman}}</span>
+    {{if .Paging.AdaBerikutnya}}<a class="btn btn-secondary btn-sm" href="?page={{.Paging.Berikutnya}}">Berikutnya</a>{{else}}<span></span>{{end}}
+  </nav>
+  {{end}}
+  {{else}}
+  <p class="empty-state">Belum ada pemilahan. Isi formulir di atas untuk mencatat yang pertama.</p>
+  {{end}}
+</section>
+
+<script src="/static/js/gudang.js" defer></script>
+{{end}}

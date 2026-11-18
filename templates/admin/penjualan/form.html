@@ -1,0 +1,138 @@
+{{define "content"}}
+<link rel="stylesheet" href="/static/css/gudang.css">
+
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Gudang</p>
+    <h2 class="page-title">Penjualan ke pengepul</h2>
+    <p class="page-lead">Catat sampah yang dijual. Harga pokok (HPP) dan laba dihitung otomatis dari harga beli rata-rata stok.</p>
+  </div>
+</section>
+
+{{if .Error}}
+<div class="flash flash-error" role="alert">
+  <span class="flash-dot" aria-hidden="true"></span>
+  <p>{{.Error}}</p>
+</div>
+{{end}}
+
+<form method="post" action="/admin/penjualan" class="form-split form-split-wide" data-penjualan>
+  <section class="card card-panel" aria-labelledby="judul-item" data-rows data-max="50">
+    <h3 class="card-title" id="judul-item">Data penjualan</h3>
+
+    <div class="field">
+      <label for="nama_pengepul">Nama pengepul</label>
+      <input id="nama_pengepul" name="nama_pengepul" type="text" maxlength="100" required value="{{.Form.NamaPengepul}}">
+    </div>
+
+    <div class="field">
+      <label for="tanggal">Tanggal</label>
+      <input id="tanggal" name="tanggal" type="date" value="{{.Form.Tanggal}}">
+    </div>
+
+    <div class="line-head has-price" aria-hidden="true">
+      <span>Jenis sampah</span><span>Berat (kg)</span><span>Harga/kg</span><span></span>
+    </div>
+
+    <div data-row-list>
+      {{range .Form.Baris}}
+      <div class="line-row has-price" data-row>
+        <div class="field">
+          <select name="jenis_sampah_id" aria-label="Jenis sampah">
+            <option value="">Pilih jenis</option>
+            {{$dipilih := .JenisID}}
+            {{range $.Jenis}}
+            <option value="{{.ID}}" data-stok="{{.StokKg}}" data-harga="{{.HargaJual}}"{{if eq (printf "%d" .ID) $dipilih}} selected{{end}}>{{.Nama}} — stok {{kg .StokKg}}</option>
+            {{end}}
+          </select>
+          <span class="stock-note" data-stok-info></span>
+        </div>
+        <div class="field">
+          <input name="berat_kg" type="text" inputmode="decimal" autocomplete="off" aria-label="Berat jual (kg)" value="{{.BeratKg}}">
+        </div>
+        <div class="field">
+          <input name="harga_jual_kg" type="text" inputmode="decimal" autocomplete="off" aria-label="Harga jual per kg" placeholder="Harga master" value="{{.HargaJualKg}}">
+        </div>
+        <button class="btn btn-secondary btn-sm line-remove" type="button" data-remove-row aria-label="Hapus baris">&times;</button>
+      </div>
+      {{end}}
+    </div>
+
+    <template data-row-template>
+      <div class="line-row has-price" data-row>
+        <div class="field">
+          <select name="jenis_sampah_id" aria-label="Jenis sampah">
+            <option value="">Pilih jenis</option>
+            {{range .Jenis}}
+            <option value="{{.ID}}" data-stok="{{.StokKg}}" data-harga="{{.HargaJual}}">{{.Nama}} — stok {{kg .StokKg}}</option>
+            {{end}}
+          </select>
+          <span class="stock-note" data-stok-info></span>
+        </div>
+        <div class="field">
+          <input name="berat_kg" type="text" inputmode="decimal" autocomplete="off" aria-label="Berat jual (kg)">
+        </div>
+        <div class="field">
+          <input name="harga_jual_kg" type="text" inputmode="decimal" autocomplete="off" aria-label="Harga jual per kg" placeholder="Harga master">
+        </div>
+        <button class="btn btn-secondary btn-sm line-remove" type="button" data-remove-row aria-label="Hapus baris">&times;</button>
+      </div>
+    </template>
+
+    <button class="btn btn-secondary btn-sm line-add" type="button" data-add-row>+ Tambah jenis</button>
+    <p class="field-hint">Berat jual boleh lebih kecil dari stok karena sampah mengering. Kosongkan harga untuk memakai harga jual master.</p>
+  </section>
+
+  <section class="card card-panel" aria-labelledby="judul-ringkasan">
+    <h3 class="card-title" id="judul-ringkasan">Ringkasan</h3>
+    <div class="summary" aria-live="polite">
+      <div class="summary-row"><span>Jumlah jenis</span><strong data-sum-jenis>0</strong></div>
+      <div class="summary-row"><span>Total berat</span><strong data-sum-berat>0 kg</strong></div>
+      <div class="summary-row"><span>Perkiraan total penjualan</span><strong data-sum-nilai>Rp 0</strong></div>
+    </div>
+    <p class="field-hint">Angka final, HPP, dan laba dihitung server saat disimpan.</p>
+    <button class="btn btn-primary btn-block" type="submit">Simpan penjualan</button>
+  </section>
+</form>
+
+<section class="card card-panel" aria-labelledby="judul-riwayat">
+  <h3 class="card-title" id="judul-riwayat">Riwayat penjualan</h3>
+  {{if .Riwayat}}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Faktur</th>
+          <th>Tanggal</th>
+          <th>Pengepul</th>
+          <th class="num">Total</th>
+          <th class="num">Laba</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Riwayat}}
+        <tr>
+          <td><a href="/admin/penjualan/{{.ID}}">{{.NoFaktur}}</a></td>
+          <td>{{tanggal .Tanggal}}</td>
+          <td>{{.Pengepul}}</td>
+          <td class="num">{{rupiah .TotalNilai}}</td>
+          <td class="num">{{rupiah .TotalLaba}}</td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{if gt .Paging.TotalHalaman 1}}
+  <nav class="pager" aria-label="Halaman riwayat">
+    {{if .Paging.AdaSebelumnya}}<a class="btn btn-secondary btn-sm" href="?page={{.Paging.Sebelumnya}}">Sebelumnya</a>{{else}}<span></span>{{end}}
+    <span>Halaman {{.Paging.Halaman}} dari {{.Paging.TotalHalaman}}</span>
+    {{if .Paging.AdaBerikutnya}}<a class="btn btn-secondary btn-sm" href="?page={{.Paging.Berikutnya}}">Berikutnya</a>{{else}}<span></span>{{end}}
+  </nav>
+  {{end}}
+  {{else}}
+  <p class="empty-state">Belum ada penjualan. Isi formulir di atas untuk mencatat yang pertama.</p>
+  {{end}}
+</section>
+
+<script src="/static/js/gudang.js" defer></script>
+{{end}}
