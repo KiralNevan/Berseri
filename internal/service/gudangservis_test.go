@@ -349,8 +349,8 @@ func TestPenjualanService_RollbackMengembalikanCounterDanStok(t *testing.T) {
 	if len(f.penjualan) != 0 || len(f.penDetail) != 0 {
 		t.Errorf("rollback gagal: faktur masih ada")
 	}
-	if f.counters["INV-20261118"] != 0 {
-		t.Errorf("counter harus kembali 0 (tidak ada nomor bolong), dapat %d", f.counters["INV-20261118"])
+	if f.counters["faktur:20261118"] != 0 {
+		t.Errorf("counter harus kembali 0 (tidak ada nomor bolong), dapat %d", f.counters["faktur:20261118"])
 	}
 	cekStok(t, f, 2, "120", "156000")
 	// Setelah gagal, penjualan berikutnya tetap mendapat nomor 0001.

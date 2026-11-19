@@ -6,7 +6,7 @@ type StokGudang struct {
 	ID        int64
 	Kode      string
 	Nama      string
-	Kategori  string // "terpilah" atau "campur"
+	Kategori  string
 	HargaJual decimal.Decimal
 	StokKg    decimal.Decimal
 	NilaiStok decimal.Decimal
