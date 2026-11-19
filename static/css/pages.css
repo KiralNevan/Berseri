@@ -147,8 +147,8 @@
     print-color-adjust: exact;
   }
 
-  td.angka,
-  th.angka {
+  td.num,
+  th.num {
     text-align: right;
   }
 
