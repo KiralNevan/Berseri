@@ -1,0 +1,13 @@
+; deploy/berseri-iuran.timer — jadwal bulanan untuk berseri-iuran.service
+; (TODO.md T6.8: "Timer memanggil /cron/iuran-bulanan")
+
+[Unit]
+Description=Jalankan iuran bulanan Berseri setiap tanggal 1
+
+[Timer]
+OnCalendar=*-*-01 02:00:00
+Persistent=true
+Unit=berseri-iuran.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,28 @@
+; deploy/berseri.service — unit systemd untuk web Berseri
+; (TODO.md T6.8, SECURITY.md §4.12 "Jalankan sebagai user non-root")
+;
+; Instalasi: lihat deploy/README.md.
+
+[Unit]
+Description=Berseri — aplikasi bank sampah (web)
+After=network.target mysql.service
+Wants=mysql.service
+
+[Service]
+Type=simple
+User=berseri
+Group=berseri
+WorkingDirectory=/opt/berseri
+EnvironmentFile=/opt/berseri/.env
+ExecStart=/opt/berseri/berseri-web
+Restart=on-failure
+RestartSec=5
+
+; Pengerasan (non-root sudah lewat User=/Group= di atas; ini tambahan).
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

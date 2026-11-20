@@ -1,0 +1,10 @@
+# .dockerignore — jangan ikut-ikutan masuk ke build context Docker
+# (SECURITY.md §4.12: jangan expose db/, .env di image produksi).
+
+.git
+.env
+.env.*
+!.env.example
+*.md
+deploy/
+db_data/
