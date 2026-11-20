@@ -1,0 +1,144 @@
+{{define "content"}}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Beranda</p>
+    <h2 class="page-title">Dashboard</h2>
+    <p class="page-lead">Ringkasan {{ .PeriodeLabel }} dan setoran {{ .RentangHariLabel }}.</p>
+  </div>
+  <div class="row-actions">
+    <form method="post" action="/admin/iuran" data-confirm="Jalankan pemotongan iuran periode {{ .PeriodeLabel }}?">
+      <input type="hidden" name="periode" value="{{ .Bulan }}">
+      <button class="btn btn-secondary" type="submit">Jalankan iuran</button>
+    </form>
+    <a class="btn btn-primary" href="/admin/setoran">Setoran baru</a>
+  </div>
+</section>
+
+<div class="dashboard-kpi">
+  <article class="card hero-card">
+    <p class="card-label">Keuntungan bulan ini</p>
+    <p class="hero-value">{{ rupiah .LabaBulan }}</p>
+    <p class="hero-foot">
+      <span class="badge badge-success">Margin {{ persen .Margin }}</span>
+      <span class="hero-meta">Pendapatan {{ rupiah .Pendapatan }}</span>
+    </p>
+  </article>
+  <article class="card">
+    <p class="card-label">Total Stok</p>
+    <p class="card-value">{{ kg .TotalStok }}</p>
+    <p class="card-meta">Seluruh jenis aktif</p>
+  </article>
+  <article class="card">
+    <p class="card-label">Nilai Stok</p>
+    <p class="card-value">{{ rupiah .NilaiStok }}</p>
+    <p class="card-meta">Harga beli tercatat</p>
+  </article>
+  <article class="card">
+    <p class="card-label">Total Saldo Nasabah</p>
+    <p class="card-value">{{ rupiah .TotalSaldo }}</p>
+    <p class="card-meta">Nasabah aktif</p>
+  </article>
+  <article class="card">
+    <p class="card-label">Total Tunggakan</p>
+    <p class="card-value">{{ rupiah .Tunggakan }}</p>
+    <p class="card-meta">Iuran belum terbayar</p>
+  </article>
+</div>
+
+<div class="dashboard-grid">
+  <section class="card">
+    <div class="card-head">
+      <h3>Grafik Setoran</h3>
+      <span class="badge badge-neutral">7 hari terakhir</span>
+    </div>
+    <div class="chart-box" data-chart-box hidden>
+      <canvas data-chart-canvas="chart-setoran" height="240" aria-label="Grafik setoran 7 hari terakhir"></canvas>
+    </div>
+    <div class="table-wrap" data-chart-fallback="chart-setoran">
+      <table aria-label="Setoran 7 hari terakhir">
+        <thead>
+          <tr><th>Tanggal</th><th class="num">Berat</th></tr>
+        </thead>
+        <tbody>
+          {{range .SeriSetoran}}
+          <tr><td>{{ tanggal .Tanggal }}</td><td class="num">{{ kg .Berat }}</td></tr>
+          {{else}}
+          <tr><td colspan="2" class="muted">Belum ada setoran.</td></tr>
+          {{end}}
+        </tbody>
+        <tfoot>
+          <tr class="report-total"><td>Total</td><td class="num">{{ kg .TotalSetoran }}</td></tr>
+        </tfoot>
+      </table>
+    </div>
+    <script type="application/json" id="chart-setoran">{{ .ChartSetoran }}</script>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h3>Stok per Jenis</h3>
+      <a href="/admin/stok">Lihat stok</a>
+    </div>
+    <div class="chart-box" data-chart-box hidden>
+      <canvas data-chart-canvas="chart-stok" height="240" aria-label="Grafik stok per jenis"></canvas>
+    </div>
+    <div class="table-wrap" data-chart-fallback="chart-stok">
+      <table aria-label="Stok per jenis">
+        <thead>
+          <tr><th>Kode</th><th>Jenis</th><th class="num">Stok</th></tr>
+        </thead>
+        <tbody>
+          {{range .StokTeratas}}
+          <tr><td>{{ .Kode }}</td><td>{{ .Nama }}</td><td class="num">{{ kg .Stok }}</td></tr>
+          {{else}}
+          <tr><td colspan="3" class="muted">Belum ada stok tercatat.</td></tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+    <script type="application/json" id="chart-stok">{{ .ChartStok }}</script>
+  </section>
+</div>
+
+<section class="card card-panel">
+  <div class="card-head">
+    <h3>Riwayat Setoran Terbaru</h3>
+    <a href="/admin/setoran">Lihat semua</a>
+  </div>
+  {{if .SetoranBaru}}
+  <div class="table-wrap">
+    <table aria-label="Riwayat setoran terbaru">
+      <thead>
+        <tr>
+          <th>No. Setoran</th>
+          <th>Tanggal</th>
+          <th>Nasabah</th>
+          <th class="num">Total Nilai</th>
+          <th class="num">Potongan Tunggakan</th>
+          <th class="num">Masuk Saldo</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .SetoranBaru}}
+        <tr>
+          <td><a href="/admin/setoran/{{ .ID }}">{{ .NoSetoran }}</a></td>
+          <td>{{ tanggal .Tanggal }}</td>
+          <td>{{ .NamaNasabah }}</td>
+          <td class="num">{{ rupiah .TotalNilai }}</td>
+          <td class="num">{{ rupiah .PotonganTunggakan }}</td>
+          <td class="num">{{ rupiah .SaldoMasuk }}</td>
+          <td><span class="badge badge-success">Tercatat</span></td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+  <p class="muted">Belum ada transaksi bulan ini.</p>
+  {{end}}
+</section>
+
+<script src="/static/vendor/chart.umd.min.js" defer></script>
+<script src="/static/js/charts.js" defer></script>
+{{end}}
