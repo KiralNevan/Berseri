@@ -34,3 +34,25 @@ func (u User) LabelRole() string {
 	}
 	return ""
 }
+
+type LoginForm struct {
+	Identifier string
+	Next       string
+}
+
+type LoginInput struct {
+	Identifier string
+	Password   string
+	Next       string
+}
+
+type RegisterForm struct {
+	Email string
+	Nama  string
+}
+
+type RegisterInput struct {
+	Email    string
+	Nama     string
+	Password string
+}

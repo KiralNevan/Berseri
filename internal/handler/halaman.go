@@ -45,6 +45,15 @@ func (h *Halaman) Contoh(w http.ResponseWriter, r *http.Request) {
 	h.R.Tampil(w, r, "contoh.html", http.StatusOK, data)
 }
 
+func (h *Halaman) Beranda(w http.ResponseWriter, r *http.Request) {
+	u := middleware.UserDari(r.Context())
+	if u.ID == 0 {
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		return
+	}
+	http.Redirect(w, r, tujuanBeranda(u), http.StatusSeeOther)
+}
+
 func (h *Halaman) Health(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
 	defer cancel()

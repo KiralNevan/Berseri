@@ -2,7 +2,7 @@
 
 Aplikasi web untuk digitalisasi operasional **Bank Sampah Berseri** (Kelompok 8, Teknik Informatika, FMIPA, Universitas Negeri Semarang, 2026).
 
-> Status: **Fase 0 — fondasi (G1)**. Schema, config, pool DB, renderer, layout, dan middleware dasar sudah tersedia; fitur domain menyusul dari [TODO.md](./TODO.md). Dokumen di repositori ini tetap menjadi sumber kebenaran.
+> Status: **Fase 0 (G1) & Fase 1 — Auth selesai**. Schema, config, pool DB, renderer, layout, middleware dasar, sesi login/registrasi/logout, rate limiting, dan deployment (Docker + systemd) sudah tersedia; fitur domain lain menyusul dari [TODO.md](./TODO.md). Dokumen di repositori ini tetap menjadi sumber kebenaran.
 
 ## Daftar dokumen
 

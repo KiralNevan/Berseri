@@ -35,6 +35,20 @@ func (r *Renderer) Gagal(w http.ResponseWriter, req *http.Request, err error) {
 	})
 }
 
+func (r *Renderer) GagalStatus(w http.ResponseWriter, req *http.Request, status int, pesan string) {
+	if status >= http.StatusInternalServerError {
+		slog.ErrorContext(req.Context(), "request gagal",
+			"method", req.Method,
+			"path", req.URL.Path,
+			"pesan", pesan,
+		)
+	}
+	r.Tampil(w, req, "error.html", status, model.PageData{
+		Title: judulStatus(status),
+		Flash: &model.Flash{Kind: model.FlashError, Pesan: pesan},
+	})
+}
+
 func judulStatus(status int) string {
 	switch status {
 	case http.StatusForbidden:
@@ -45,6 +59,8 @@ func judulStatus(status int) string {
 		return "Konflik data"
 	case http.StatusUnprocessableEntity:
 		return "Data belum valid"
+	case http.StatusTooManyRequests:
+		return "Terlalu banyak percobaan"
 	default:
 		return "Terjadi kesalahan"
 	}
