@@ -1,0 +1,81 @@
+{{define "content"}}
+<link rel="stylesheet" href="/static/css/gudang.css">
+
+<div class="print-only print-header">
+  <h1>Faktur penjualan {{.Penjualan.NoFaktur}}</h1>
+  <p>Bank Sampah Berseri</p>
+  <p>Pengepul: {{.Penjualan.Pengepul}} · {{tanggal_panjang .Penjualan.Tanggal}}</p>
+</div>
+
+<section class="page-head no-print">
+  <div>
+    <p class="eyebrow">Faktur penjualan</p>
+    <h2 class="page-title">{{.Penjualan.NoFaktur}}</h2>
+    <p class="page-lead">{{.Penjualan.Pengepul}} · {{tanggal_panjang .Penjualan.Tanggal}}</p>
+  </div>
+  <div class="row-actions">
+    <a class="btn btn-primary" href="/admin/penjualan">Penjualan baru</a>
+    <button class="btn btn-secondary" type="button" data-print>Cetak faktur</button>
+  </div>
+</section>
+
+<div class="grid-3">
+  <article class="card">
+    <p class="card-label">Total pendapatan</p>
+    <p class="card-value">{{rupiah .Penjualan.TotalNilai}}</p>
+  </article>
+  <article class="card">
+    <p class="card-label">Total HPP</p>
+    <p class="card-value">{{rupiah .Penjualan.TotalHPP}}</p>
+  </article>
+  <article class="card">
+    <p class="card-label">Total laba</p>
+    <p class="card-value">{{rupiah .Penjualan.TotalLaba}}</p>
+    <p class="card-meta">Margin {{persen .Penjualan.Margin}}</p>
+  </article>
+</div>
+
+<section class="card card-panel" aria-labelledby="judul-detail">
+  <h3 class="card-title" id="judul-detail">Rincian per jenis</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Jenis</th>
+          <th class="num">Berat</th>
+          <th class="num">Harga jual/kg</th>
+          <th class="num">Subtotal</th>
+          <th class="num">Harga beli rata-rata</th>
+          <th class="num">HPP</th>
+          <th class="num">Laba</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Penjualan.Detail}}
+        <tr>
+          <td>{{.JenisNama}}</td>
+          <td class="num">{{kg .BeratKg}}</td>
+          <td class="num">{{rupiah .HargaJualKg}}</td>
+          <td class="num">{{rupiah .Subtotal}}</td>
+          <td class="num">{{rupiah2 .HargaBeliRata2}}</td>
+          <td class="num">{{rupiah .HPP}}</td>
+          <td class="num">{{rupiah .Laba}}</td>
+        </tr>
+        {{end}}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="3">Total</td>
+          <td class="num">{{rupiah .Penjualan.TotalNilai}}</td>
+          <td></td>
+          <td class="num">{{rupiah .Penjualan.TotalHPP}}</td>
+          <td class="num">{{rupiah .Penjualan.TotalLaba}}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  <p class="field-hint">Angka di faktur ini adalah catatan saat transaksi dan tidak berubah walau harga master diubah.</p>
+</section>
+
+<script src="/static/js/gudang.js" defer></script>
+{{end}}

@@ -1,0 +1,94 @@
+{{define "content"}}
+<link rel="stylesheet" href="/static/css/gudang.css">
+
+<div class="print-only print-header">
+  <h1>Stok Gudang</h1>
+  <p>Bank Sampah Berseri</p>
+  <p>Dicetak: {{tanggal_panjang .TanggalCetak}}</p>
+</div>
+
+<section class="page-head no-print">
+  <div>
+    <p class="eyebrow">Laporan</p>
+    <h2 class="page-title">Stok gudang</h2>
+    <p class="page-lead">Stok berubah otomatis dari setoran, pemilahan, dan penjualan.</p>
+  </div>
+  <div class="row-actions">
+    <button class="btn btn-secondary" type="button" data-print>Cetak stok</button>
+  </div>
+</section>
+
+<div class="grid-3">
+  <article class="card">
+    <p class="card-label">Jumlah jenis</p>
+    <p class="card-value">{{.Data.JumlahJenis}}</p>
+  </article>
+  <article class="card">
+    <p class="card-label">Total stok</p>
+    <p class="card-value">{{kg .Data.TotalKg}}</p>
+  </article>
+  <article class="card">
+    <p class="card-label">Total nilai stok</p>
+    <p class="card-value">{{rupiah .Data.TotalNilai}}</p>
+  </article>
+</div>
+
+<section class="card card-panel">
+  <form class="filter-bar no-print" method="get" action="/admin/stok">
+    <div class="field">
+      <label for="q">Cari jenis</label>
+      <input id="q" name="q" type="search" value="{{.Q}}" placeholder="Kode atau nama">
+    </div>
+    <div class="field">
+      <label for="kategori">Kategori</label>
+      <select id="kategori" name="kategori">
+        <option value=""{{if eq .Kategori ""}} selected{{end}}>Semua</option>
+        <option value="terpilah"{{if eq .Kategori "terpilah"}} selected{{end}}>Terpilah</option>
+        <option value="campur"{{if eq .Kategori "campur"}} selected{{end}}>Campur</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" type="submit">Terapkan</button>
+  </form>
+
+  {{if .Data.Baris}}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Kode</th>
+          <th>Jenis</th>
+          <th>Kategori</th>
+          <th class="num">Stok</th>
+          <th class="num">Harga beli rata-rata</th>
+          <th class="num">Nilai stok</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Data.Baris}}
+        <tr>
+          <td>{{.Kode}}</td>
+          <td>{{.Nama}}</td>
+          <td>{{if eq .Kategori "campur"}}Campur{{else}}Terpilah{{end}}</td>
+          <td class="num">{{kg .StokKg}}</td>
+          <td class="num">{{rupiah2 .HargaRata2}}</td>
+          <td class="num">{{rupiah .NilaiStok}}</td>
+        </tr>
+        {{end}}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="3">Total</td>
+          <td class="num">{{kg .Data.TotalKg}}</td>
+          <td></td>
+          <td class="num">{{rupiah .Data.TotalNilai}}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  {{else}}
+  <p class="empty-state">Tidak ada jenis sampah yang cocok dengan filter.</p>
+  {{end}}
+</section>
+
+<script src="/static/js/gudang.js" defer></script>
+{{end}}
