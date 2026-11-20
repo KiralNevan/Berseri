@@ -84,7 +84,7 @@
 | 34 | `GET /admin/penjualan` | admin | `Penjualan.Form` | `admin/penjualan/form.html` |
 | 35 | `POST /admin/penjualan` | admin | `Penjualan.Simpan` | 303 `/admin/penjualan/{id}?ok=created` |
 | 36 | `GET /admin/penjualan/{id}` | admin | `Penjualan.Detail` | `admin/penjualan/detail.html` |
-| 37 | `GET /admin/stok` | admin | `Laporan.Stok` | `admin/stok.html` |
+| 37 | `GET /admin/stok` | admin | `Stok.Tampil` | `admin/stok.html` |
 | 38 | `GET /admin/laporan` | admin | `Laporan.Keuangan` | `admin/laporan.html` |
 | 39 | `GET /admin/pengaturan` | admin | `Pengaturan.Form` | `admin/pengaturan.html` |
 | 40 | `POST /admin/pengaturan` | admin | `Pengaturan.Simpan` | 303 `?ok=updated` |
