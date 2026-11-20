@@ -1,0 +1,117 @@
+{{define "content"}}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Laporan</p>
+    <h2 class="page-title">Laporan Keuangan</h2>
+    <p class="page-lead">Keuntungan penjualan per jenis sampah pada {{ .LabelBulan }}.</p>
+  </div>
+  <div class="row-actions report-actions">
+    <button class="btn btn-secondary" type="button" data-print>Cetak Laporan</button>
+  </div>
+</section>
+
+<form class="filter-form" method="get" action="/admin/laporan">
+  <div class="field">
+    <label for="bulan">Periode</label>
+    <input type="month" id="bulan" name="bulan" value="{{ .Bulan }}">
+  </div>
+  <button class="btn btn-secondary" type="submit">Terapkan</button>
+</form>
+{{if .PesanFilter}}<p class="muted" role="status">{{ .PesanFilter }}</p>{{end}}
+
+<div class="grid-kpi">
+  <article class="card">
+    <p class="card-label">Total Pendapatan</p>
+    <p class="card-value">{{ rupiah .Pendapatan }}</p>
+  </article>
+  <article class="card">
+    <p class="card-label">Total HPP</p>
+    <p class="card-value">{{ rupiah .HPP }}</p>
+    <p class="card-meta">Nilai beli barang yang terjual</p>
+  </article>
+  <article class="card">
+    <p class="card-label">Total Keuntungan</p>
+    <p class="card-value">{{ rupiah .Laba }}</p>
+  </article>
+  <article class="card">
+    <p class="card-label">Margin Laba</p>
+    <p class="card-value">{{ persen .Margin }}</p>
+  </article>
+</div>
+
+<section class="card card-panel">
+  <div class="card-head">
+    <h3>Keuntungan penjualan per jenis</h3>
+    <span class="badge badge-neutral">{{ .LabelBulan }}</span>
+  </div>
+  {{if .Kosong}}
+  <p class="muted">Belum ada penjualan pada periode ini.</p>
+  {{else}}
+  <div class="table-wrap">
+    <table class="report-table" aria-label="Keuntungan penjualan per jenis">
+      <thead>
+        <tr>
+          <th>Jenis Sampah</th>
+          <th class="num">Berat Jual</th>
+          <th class="num">Pendapatan</th>
+          <th class="num">HPP</th>
+          <th class="num">Keuntungan</th>
+          <th class="num">Margin</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Baris}}
+        <tr>
+          <td>{{ .Nama }} <span class="muted">({{ .Kode }})</span></td>
+          <td class="num">{{ kg .BeratJual }}</td>
+          <td class="num">{{ rupiah .Pendapatan }}</td>
+          <td class="num">{{ rupiah .HPP }}</td>
+          <td class="num">{{ rupiah .Laba }}</td>
+          <td class="num">{{ persen .Margin }}</td>
+        </tr>
+        {{end}}
+      </tbody>
+      <tfoot>
+        <tr class="report-total">
+          <td>Total</td>
+          <td class="num">{{ kg .TotalBerat }}</td>
+          <td class="num">{{ rupiah .TotalPendapatan }}</td>
+          <td class="num">{{ rupiah .TotalHPP }}</td>
+          <td class="num">{{ rupiah .TotalLaba }}</td>
+          <td class="num">{{ persen .TotalMargin }}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  {{end}}
+</section>
+
+<section class="card card-panel">
+  <div class="card-head">
+    <h3>Grafik Keuntungan</h3>
+    <span class="badge badge-neutral">Bulan terpilih</span>
+  </div>
+  <div class="chart-box" data-chart-box hidden>
+    <canvas data-chart-canvas="chart-laba" height="260" aria-label="Grafik keuntungan per jenis"></canvas>
+  </div>
+  <div class="table-wrap" data-chart-fallback="chart-laba">
+    <table aria-label="Keuntungan per jenis">
+      <thead>
+        <tr><th>Jenis</th><th class="num">Keuntungan</th></tr>
+      </thead>
+      <tbody>
+        {{range .Baris}}
+        <tr><td>{{ .Nama }}</td><td class="num">{{ rupiah .Laba }}</td></tr>
+        {{else}}
+        <tr><td colspan="2" class="muted">Belum ada penjualan pada periode ini.</td></tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  <script type="application/json" id="chart-laba">{{ .ChartLaba }}</script>
+  <p class="card-meta">Keuntungan = Pendapatan − HPP; Margin = Keuntungan / Pendapatan × 100%.</p>
+</section>
+
+<script src="/static/vendor/chart.umd.min.js" defer></script>
+<script src="/static/js/charts.js" defer></script>
+{{end}}

@@ -35,10 +35,23 @@
     });
   });
 
+  document.querySelectorAll("[data-confirm]").forEach((form) => {
+    form.addEventListener("submit", (event) => {
+      if (window.confirm(form.getAttribute("data-confirm"))) return;
+      event.preventDefault();
+      const submit = form.querySelector('button[type="submit"]');
+      if (submit) submit.disabled = false;
+    });
+  });
+
   document.querySelectorAll("form").forEach((form) => {
     form.addEventListener("submit", () => {
       const submit = form.querySelector('button[type="submit"]');
       if (submit) submit.disabled = true;
     });
+  });
+
+  document.querySelectorAll("[data-print]").forEach((button) => {
+    button.addEventListener("click", () => window.print());
   });
 })();

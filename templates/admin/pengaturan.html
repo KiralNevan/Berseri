@@ -1,0 +1,47 @@
+{{define "content"}}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Pengaturan</p>
+    <h2 class="page-title">Pengaturan Bank Sampah</h2>
+    <p class="page-lead">Perubahan berlaku untuk transaksi dan periode berikutnya.</p>
+  </div>
+</section>
+
+{{if .Error}}
+<div class="flash flash-error" role="alert">
+  <span class="flash-dot" aria-hidden="true"></span>
+  <p>{{ .Error }}</p>
+</div>
+{{end}}
+
+<form class="card" method="post" action="/admin/pengaturan">
+  <div class="field">
+    <label for="iuran_nominal">Nominal iuran bulanan (Rp)</label>
+    <input id="iuran_nominal" name="iuran_nominal" type="number" min="0" step="1" inputmode="numeric"
+      value="{{ .Input.IuranNominal }}"
+      {{if eq .ErrorField "iuran_nominal"}}aria-invalid="true" aria-describedby="err-iuran_nominal"{{end}}>
+    {{if eq .ErrorField "iuran_nominal"}}<p class="field-error" id="err-iuran_nominal">{{ .Error }}</p>{{end}}
+  </div>
+
+  <div class="field">
+    <label for="min_saldo">Saldo minimum setelah penarikan (Rp)</label>
+    <input id="min_saldo" name="min_saldo" type="number" min="0" step="1" inputmode="numeric"
+      value="{{ .Input.MinSaldo }}"
+      {{if eq .ErrorField "min_saldo"}}aria-invalid="true" aria-describedby="err-min_saldo"{{end}}>
+    {{if eq .ErrorField "min_saldo"}}<p class="field-error" id="err-min_saldo">{{ .Error }}</p>{{end}}
+  </div>
+
+  <div class="field">
+    <label for="min_setoran_kg">Minimum berat setoran per jenis (kg)</label>
+    <input id="min_setoran_kg" name="min_setoran_kg" type="number" min="0" step="0.01" inputmode="decimal"
+      value="{{ .Input.MinSetoranKg }}"
+      {{if eq .ErrorField "min_setoran_kg"}}aria-invalid="true" aria-describedby="err-min_setoran_kg"{{end}}>
+    {{if eq .ErrorField "min_setoran_kg"}}<p class="field-error" id="err-min_setoran_kg">{{ .Error }}</p>{{end}}
+  </div>
+
+  <div class="row-actions">
+    <button class="btn btn-primary" type="submit">Simpan pengaturan</button>
+    <a class="btn btn-secondary" href="/admin">Batal</a>
+  </div>
+</form>
+{{end}}
