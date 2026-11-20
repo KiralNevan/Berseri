@@ -426,3 +426,45 @@ func TestPesanGudang(t *testing.T) {
 		t.Errorf("nil bukan error")
 	}
 }
+
+func TestGudang_InvarianLabaHeaderDanStokTidakNegatif(t *testing.T) {
+	ctx := context.Background()
+	f := stokAwal()
+
+	if _, err := layananPemilahan(f).Catat(ctx, inputPemilahanSvc(), 7); err != nil {
+		t.Fatalf("pemilahan: %v", err)
+	}
+
+	in := model.PenjualanInput{
+		NamaPengepul: "CV Maju Jaya",
+		Tanggal:      waktuTetap(),
+		Baris: []model.PenjualanBarisInput{
+			{JenisID: 2, BeratKg: dec("33.333"), HargaJualKg: decimal.NewNullDecimal(dec("1800"))},
+			{JenisID: 3, BeratKg: dec("7.5"), HargaJualKg: decimal.NewNullDecimal(dec("1500"))},
+			{JenisID: 4, BeratKg: dec("10"), HargaJualKg: decimal.NewNullDecimal(dec("1200"))}, // habiskan stok PP
+		},
+	}
+	p, err := layananPenjualan(f).Catat(ctx, in, 7)
+	if err != nil {
+		t.Fatalf("penjualan: %v", err)
+	}
+	if len(f.penDetail) != 3 {
+		t.Fatalf("detail = %d, harapan 3", len(f.penDetail))
+	}
+
+	var nilai, hpp, laba decimal.Decimal
+	for _, d := range f.penDetail {
+		nilai = nilai.Add(d.Subtotal)
+		hpp = hpp.Add(d.HPP)
+		laba = laba.Add(d.Laba)
+	}
+	if !p.TotalNilai.Equal(nilai) || !p.TotalHPP.Equal(hpp) || !p.TotalLaba.Equal(laba) {
+		t.Errorf("header %s/%s/%s != jumlah detail %s/%s/%s",
+			p.TotalNilai, p.TotalHPP, p.TotalLaba, nilai, hpp, laba)
+	}
+	for id, s := range f.stok {
+		if s.StokKg.IsNegative() || s.NilaiStok.IsNegative() {
+			t.Errorf("stok id %d negatif: %s kg / %s", id, s.StokKg, s.NilaiStok)
+		}
+	}
+}
