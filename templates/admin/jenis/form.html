@@ -1,0 +1,82 @@
+{{define "content"}}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Jenis sampah</p>
+    <h2 class="page-title">{{.Judul}}</h2>
+    <p class="page-lead">
+      {{if .Edit}}Kode tidak dapat diubah. Harga baru hanya berlaku untuk transaksi berikutnya.
+      {{else}}Stok awal 0 kg dan bertambah otomatis dari setoran.{{end}}
+    </p>
+  </div>
+  <div class="row-actions">
+    <a class="btn btn-secondary" href="/admin/jenis">Kembali</a>
+  </div>
+</section>
+
+{{if .Errors}}
+<div class="flash flash-error" role="alert">
+  <span class="flash-dot" aria-hidden="true"></span>
+  <p>Periksa kembali isian yang ditandai.</p>
+</div>
+{{end}}
+
+<form class="card" method="post" action="{{.Action}}" novalidate>
+  <div class="field">
+    <label for="kode">Kode</label>
+    {{if .Edit}}
+    <input id="kode" type="text" value="{{.Input.Kode}}" readonly aria-readonly="true">
+    {{else}}
+    <input id="kode" name="kode" type="text" minlength="2" maxlength="20" required autocomplete="off"
+      placeholder="Contoh: PET" value="{{.Input.Kode}}"
+      {{with .Errors.kode}}aria-invalid="true" aria-describedby="err-kode"{{end}}>
+    {{with .Errors.kode}}<p class="field-error" id="err-kode">{{.}}</p>{{end}}
+    {{end}}
+  </div>
+
+  <div class="field">
+    <label for="nama">Nama jenis</label>
+    <input id="nama" name="nama" type="text" maxlength="50" required autocomplete="off"
+      value="{{.Input.Nama}}"
+      {{with .Errors.nama}}aria-invalid="true" aria-describedby="err-nama"{{end}}>
+    {{with .Errors.nama}}<p class="field-error" id="err-nama">{{.}}</p>{{end}}
+  </div>
+
+  <div class="field">
+    <label for="kategori">Kategori</label>
+    <select id="kategori" name="kategori"
+      {{with .Errors.kategori}}aria-invalid="true" aria-describedby="err-kategori"{{end}}>
+      <option value="terpilah"{{if eq .Input.Kategori "terpilah"}} selected{{end}}>Terpilah</option>
+      <option value="campur"{{if eq .Input.Kategori "campur"}} selected{{end}}>Campur</option>
+    </select>
+    {{with .Errors.kategori}}<p class="field-error" id="err-kategori">{{.}}</p>{{end}}
+  </div>
+
+  <div class="field">
+    <label for="harga_beli">Harga beli dari nasabah (Rp per kg)</label>
+    <input id="harga_beli" name="harga_beli" type="number" min="0" step="0.01" inputmode="decimal" required
+      value="{{.Input.HargaBeli}}"
+      {{with .Errors.harga_beli}}aria-invalid="true" aria-describedby="err-harga_beli"{{end}}>
+    {{with .Errors.harga_beli}}<p class="field-error" id="err-harga_beli">{{.}}</p>{{end}}
+  </div>
+
+  <div class="field">
+    <label for="harga_jual">Harga jual ke pengepul (Rp per kg)</label>
+    <input id="harga_jual" name="harga_jual" type="number" min="0" step="0.01" inputmode="decimal" required
+      value="{{.Input.HargaJual}}"
+      {{with .Errors.harga_jual}}aria-invalid="true" aria-describedby="err-harga_jual"{{end}}>
+    {{with .Errors.harga_jual}}<p class="field-error" id="err-harga_jual">{{.}}</p>{{end}}
+  </div>
+
+  <div class="field">
+    <label>
+      <input name="is_active" type="checkbox" value="1"{{if .Input.Aktif}} checked{{end}}>
+      Jenis aktif (muncul di form setoran dan katalog harga nasabah)
+    </label>
+  </div>
+
+  <div class="row-actions">
+    <button class="btn btn-primary" type="submit">{{if .Edit}}Simpan perubahan{{else}}Simpan jenis{{end}}</button>
+    <a class="btn btn-secondary" href="/admin/jenis">Batal</a>
+  </div>
+</form>
+{{end}}

@@ -1,0 +1,65 @@
+{{define "content"}}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Informasi layanan</p>
+    <h2 class="page-title">{{.Pengaturan.NamaBankSampah}}</h2>
+    <p class="page-lead">{{.Pengaturan.AlamatBankSampah}}</p>
+  </div>
+</section>
+
+<div class="grid-3">
+  <article class="card">
+    <p class="card-label">Minimum setoran per jenis</p>
+    <p class="card-value">{{kg .Pengaturan.MinSetoranKg}}</p>
+  </article>
+  <article class="card">
+    <p class="card-label">Saldo minimum setelah penarikan</p>
+    <p class="card-value">{{rupiah .Pengaturan.MinSaldo}}</p>
+  </article>
+  <article class="card">
+    <p class="card-label">Iuran bulanan</p>
+    <p class="card-value">{{rupiah .Pengaturan.IuranNominal}}</p>
+  </article>
+</div>
+
+<section class="card card-panel" aria-labelledby="judul-harga">
+  <h3 class="card-title" id="judul-harga">Daftar harga sampah</h3>
+  <p class="card-meta">Harga per kg yang Anda terima saat menyetor. Harga dapat berubah sewaktu-waktu.</p>
+  {{if .Jenis}}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Kode</th>
+          <th>Jenis sampah</th>
+          <th>Kategori</th>
+          <th class="num">Harga per kg</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Jenis}}
+        <tr>
+          <td>{{.Kode}}</td>
+          <td>{{.Nama}}</td>
+          <td>{{.LabelKategori}}</td>
+          <td class="num">{{rupiah2 .HargaBeli}}</td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+  <p class="empty-state">Belum ada jenis sampah yang diterima. Hubungi pengurus bank sampah.</p>
+  {{end}}
+</section>
+
+<section class="card card-panel" aria-labelledby="judul-aturan">
+  <h3 class="card-title" id="judul-aturan">Ketentuan</h3>
+  <ul class="check-list">
+    <li>Setiap jenis sampah disetor minimal {{kg .Pengaturan.MinSetoranKg}}.</li>
+    <li>Nilai setoran langsung masuk ke saldo tabungan Anda.</li>
+    <li>Iuran bulanan {{rupiah .Pengaturan.IuranNominal}} dipotong dari saldo; jika saldo kurang, dicatat sebagai tunggakan.</li>
+    <li>Penarikan diperbolehkan selama sisa saldo minimal {{rupiah .Pengaturan.MinSaldo}}.</li>
+  </ul>
+</section>
+{{end}}

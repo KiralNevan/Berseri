@@ -46,3 +46,43 @@ func (j JenisSampah) LabelKategori() string {
 	}
 	return "Terpilah"
 }
+
+// JenisInput adalah isian form tambah/ubah jenis sampah (API.md §6.2).
+// Harga disimpan sebagai string apa adanya dari form supaya nilai lama bisa
+// ditampilkan lagi saat validasi gagal; service yang mengubahnya ke decimal.
+// StokKg dan NilaiStok sengaja tidak ada (tidak boleh diisi dari form).
+type JenisInput struct {
+	Kode      string // hanya dipakai saat tambah; tidak bisa diubah setelah dibuat
+	Nama      string
+	Kategori  string
+	HargaBeli string
+	HargaJual string
+	Aktif     bool
+}
+
+// Input mengubah jenis sampah menjadi isian form edit (pre-fill).
+func (j JenisSampah) Input() JenisInput {
+	return JenisInput{
+		Kode:      j.Kode,
+		Nama:      j.Nama,
+		Kategori:  j.Kategori,
+		HargaBeli: j.HargaBeli.StringFixed(2),
+		HargaJual: j.HargaJual.StringFixed(2),
+		Aktif:     j.Aktif,
+	}
+}
+
+// LabelStatus dipakai template untuk badge status.
+func (j JenisSampah) LabelStatus() string {
+	if j.Aktif {
+		return "Aktif"
+	}
+	return "Nonaktif"
+}
+
+// FilterJenis adalah parameter filter di halaman daftar jenis sampah (API.md §6.1).
+type FilterJenis struct {
+	Kategori string // "", KategoriTerpilah, atau KategoriCampur
+	Q        string // dicari di kode dan nama
+	Aktif    string // "", "1" (aktif), atau "0" (nonaktif)
+}

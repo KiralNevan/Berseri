@@ -1,0 +1,71 @@
+{{define "content"}}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Data master</p>
+    <h2 class="page-title">Nasabah</h2>
+    <p class="page-lead">Cari, tambah, dan kelola data nasabah bank sampah.</p>
+  </div>
+  <div class="row-actions">
+    <a class="btn btn-primary" href="/admin/nasabah/form">Tambah nasabah</a>
+  </div>
+</section>
+
+<section class="card card-panel">
+  <form class="filter-form" method="get" action="/admin/nasabah">
+    <div class="field">
+      <label for="q">Cari nama / nomor rekening</label>
+      <input id="q" name="q" type="search" value="{{.Filter.Q}}" placeholder="Contoh: Budi atau NSB-0001">
+    </div>
+    <div class="field">
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <option value=""{{if eq .Filter.Status ""}} selected{{end}}>Semua</option>
+        <option value="aktif"{{if eq .Filter.Status "aktif"}} selected{{end}}>Aktif</option>
+        <option value="nonaktif"{{if eq .Filter.Status "nonaktif"}} selected{{end}}>Nonaktif</option>
+      </select>
+    </div>
+    <button class="btn btn-secondary" type="submit">Terapkan</button>
+  </form>
+
+  {{if .Halaman.Data}}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>No. rekening</th>
+          <th>Nama</th>
+          <th>No. telepon</th>
+          <th class="num">Saldo</th>
+          <th class="num">Tunggakan</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Halaman.Data}}
+        <tr>
+          <td>{{.NoInduk}}</td>
+          <td>{{.Nama}}</td>
+          <td>{{if .NoTelp}}{{.NoTelp}}{{else}}—{{end}}</td>
+          <td class="num">{{rupiah .Saldo}}</td>
+          <td class="num">{{rupiah .Tunggakan}}</td>
+          <td><span class="badge {{if .Aktif}}badge-success{{else}}badge-neutral{{end}}">{{.LabelStatus}}</span></td>
+          <td><a class="btn btn-secondary btn-sm" href="/admin/nasabah/{{.ID}}">Detail</a></td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+
+  <nav class="row-actions" aria-label="Halaman daftar nasabah">
+    <p class="card-meta">Halaman {{.Halaman.Page}} dari {{.Halaman.TotalHalaman}} · {{.Halaman.Total}} nasabah</p>
+    {{if .PrevURL}}<a class="btn btn-secondary btn-sm" href="{{.PrevURL}}">Sebelumnya</a>{{end}}
+    {{if .NextURL}}<a class="btn btn-secondary btn-sm" href="{{.NextURL}}">Berikutnya</a>{{end}}
+  </nav>
+  {{else}}
+  <p class="empty-state">
+    {{if or .Filter.Q .Filter.Status}}Tidak ada nasabah yang cocok dengan pencarian.{{else}}Belum ada nasabah. Klik "Tambah nasabah" untuk mendaftarkan yang pertama.{{end}}
+  </p>
+  {{end}}
+</section>
+{{end}}

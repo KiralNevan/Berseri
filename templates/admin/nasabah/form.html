@@ -1,0 +1,82 @@
+{{define "content"}}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Nasabah</p>
+    <h2 class="page-title">{{.Judul}}</h2>
+    <p class="page-lead">
+      {{if .Edit}}Nomor rekening {{.NoInduk}}. Saldo dan tunggakan hanya berubah lewat transaksi.
+      {{else}}Nomor rekening dibuat otomatis. Saldo dan tunggakan mulai dari Rp 0.{{end}}
+    </p>
+  </div>
+  <div class="row-actions">
+    <a class="btn btn-secondary" href="{{if .Edit}}/admin/nasabah/{{.ID}}{{else}}/admin/nasabah{{end}}">Kembali</a>
+  </div>
+</section>
+
+{{if .Errors}}
+<div class="flash flash-error" role="alert">
+  <span class="flash-dot" aria-hidden="true"></span>
+  <p>Periksa kembali isian yang ditandai.</p>
+</div>
+{{end}}
+
+<form class="card" method="post" action="{{.Action}}" novalidate>
+  <div class="field">
+    <label for="nama">Nama lengkap</label>
+    <input id="nama" name="nama" type="text" maxlength="100" required autocomplete="off"
+      value="{{.Input.Nama}}"
+      {{with .Errors.nama}}aria-invalid="true" aria-describedby="err-nama"{{end}}>
+    {{with .Errors.nama}}<p class="field-error" id="err-nama">{{.}}</p>{{end}}
+  </div>
+
+  <div class="field">
+    <label for="alamat">Alamat (opsional)</label>
+    <textarea id="alamat" name="alamat" rows="3" maxlength="500"
+      {{with .Errors.alamat}}aria-invalid="true" aria-describedby="err-alamat"{{end}}>{{.Input.Alamat}}</textarea>
+    {{with .Errors.alamat}}<p class="field-error" id="err-alamat">{{.}}</p>{{end}}
+  </div>
+
+  <div class="field">
+    <label for="no_telp">No. telepon (opsional)</label>
+    <input id="no_telp" name="no_telp" type="tel" maxlength="20" inputmode="tel" placeholder="0812-3456-7890"
+      value="{{.Input.NoTelp}}"
+      {{with .Errors.no_telp}}aria-invalid="true" aria-describedby="err-no_telp"{{end}}>
+    {{with .Errors.no_telp}}<p class="field-error" id="err-no_telp">{{.}}</p>{{end}}
+  </div>
+
+  {{if not .Edit}}
+  <fieldset class="field">
+    <legend>Akun login nasabah (opsional)</legend>
+    <p class="card-meta">Isi email dan kata sandi jika nasabah ingin melihat saldonya sendiri.</p>
+
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" maxlength="120" autocomplete="off"
+        value="{{.Email}}"
+        {{with .Errors.email}}aria-invalid="true" aria-describedby="err-email"{{end}}>
+      {{with .Errors.email}}<p class="field-error" id="err-email">{{.}}</p>{{end}}
+    </div>
+
+    <div class="field">
+      <label for="password">Kata sandi awal (8–72 karakter)</label>
+      <input id="password" name="password" type="password" maxlength="72" autocomplete="new-password"
+        {{with .Errors.password}}aria-invalid="true" aria-describedby="err-password"{{end}}>
+      {{with .Errors.password}}<p class="field-error" id="err-password">{{.}}</p>{{end}}
+    </div>
+  </fieldset>
+  {{end}}
+
+  <div class="field">
+    <label>
+      <input name="is_active" type="checkbox" value="1"{{if .Input.Aktif}} checked{{end}}>
+      Nasabah aktif
+    </label>
+    {{if .Edit}}<p class="card-meta">Nasabah nonaktif tidak bisa login dan tidak bisa menerima transaksi baru.</p>{{end}}
+  </div>
+
+  <div class="row-actions">
+    <button class="btn btn-primary" type="submit">{{if .Edit}}Simpan perubahan{{else}}Simpan nasabah{{end}}</button>
+    <a class="btn btn-secondary" href="{{if .Edit}}/admin/nasabah/{{.ID}}{{else}}/admin/nasabah{{end}}">Batal</a>
+  </div>
+</form>
+{{end}}

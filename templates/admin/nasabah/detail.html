@@ -1,0 +1,93 @@
+{{define "content"}}
+{{with .Detail}}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Nasabah · {{.NoInduk}}</p>
+    <h2 class="page-title">{{.Nama}}</h2>
+    <p class="page-lead">
+      <span class="badge {{if .Aktif}}badge-success{{else}}badge-neutral{{end}}">{{.LabelStatus}}</span>
+      Terdaftar {{tanggal .CreatedAt}}
+    </p>
+  </div>
+  <div class="row-actions">
+    <a class="btn btn-primary" href="/admin/nasabah/{{.ID}}/edit">Ubah data</a>
+    <a class="btn btn-secondary" href="/admin/nasabah">Kembali</a>
+  </div>
+</section>
+
+<div class="grid-3">
+  <article class="card">
+    <p class="card-label">Saldo</p>
+    <p class="card-value">{{rupiah .Saldo}}</p>
+  </article>
+  <article class="card">
+    <p class="card-label">Tunggakan iuran</p>
+    <p class="card-value">{{rupiah .Tunggakan}}</p>
+  </article>
+  <article class="card">
+    <p class="card-label">Akun login</p>
+    {{if .EmailAkun}}
+    <p class="card-meta">{{.EmailAkun}}</p>
+    {{else}}
+    <p class="card-meta">Belum punya akun login.</p>
+    {{end}}
+  </article>
+</div>
+
+<section class="card card-panel" aria-labelledby="judul-data">
+  <h3 class="card-title" id="judul-data">Data nasabah</h3>
+  <div class="table-wrap">
+    <table>
+      <tbody>
+        <tr><th scope="row">Nomor rekening</th><td>{{.NoInduk}}</td></tr>
+        <tr><th scope="row">Nama</th><td>{{.Nama}}</td></tr>
+        <tr><th scope="row">Alamat</th><td>{{if .Alamat}}{{.Alamat}}{{else}}—{{end}}</td></tr>
+        <tr><th scope="row">No. telepon</th><td>{{if .NoTelp}}{{.NoTelp}}{{else}}—{{end}}</td></tr>
+        <tr><th scope="row">Terakhir diubah</th><td>{{tanggal_panjang .UpdatedAt}}</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card card-panel" aria-labelledby="judul-mutasi">
+  <h3 class="card-title" id="judul-mutasi">5 mutasi terakhir</h3>
+  {{if .Mutasi}}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Tanggal</th>
+          <th>Jenis</th>
+          <th>Keterangan</th>
+          <th class="num">Nominal</th>
+          <th class="num">Saldo akhir</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Mutasi}}
+        <tr>
+          <td>{{tanggal_panjang .CreatedAt}}</td>
+          <td>{{.LabelTipe}}</td>
+          <td>{{if .Keterangan}}{{.Keterangan}}{{else}}—{{end}}</td>
+          <td class="num">{{rupiah .Nominal}}</td>
+          <td class="num">{{rupiah .SaldoAkhir}}</td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+  <p class="empty-state">Belum ada transaksi untuk nasabah ini.</p>
+  {{end}}
+</section>
+
+<section class="card card-panel" aria-labelledby="judul-hapus">
+  <h3 class="card-title" id="judul-hapus">Hapus nasabah</h3>
+  <p class="card-meta">Nasabah yang sudah pernah bertransaksi tidak dapat dihapus. Nonaktifkan lewat tombol "Ubah data".</p>
+  <form method="post" action="/admin/nasabah/{{.ID}}/hapus"
+    data-confirm="Hapus nasabah {{.Nama}} ({{.NoInduk}})? Data akan diarsipkan.">
+    <button class="btn btn-secondary" type="submit">Hapus nasabah</button>
+  </form>
+</section>
+{{end}}
+{{end}}
