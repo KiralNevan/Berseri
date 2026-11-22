@@ -219,7 +219,7 @@ Stok awal 0. Sukses: `303 /admin/jenis?ok=created`.
 
 ### 6.3 `GET /admin/jenis/{id}/edit` & `POST .../edit`
 
-Field: `nama`, `kategori`, `harga_beli`, `harga_jual`, `is_active`. Perubahan harga tidak mengubah transaksi lama.
+Field: `nama`, `kategori`, `harga_beli`, `harga_jual`, `is_active`. Perubahan harga tidak mengubah transaksi lama. Kategori jenis yang sudah dipakai transaksi tidak dapat diganti (`422` di field `kategori`); jenis tersebut tetap boleh dinonaktifkan.
 
 ### 6.4 `POST /admin/jenis/{id}/hapus`
 

@@ -86,6 +86,13 @@ func buatRouter(cfg config.Config, db *sql.DB, renderer *handler.Renderer, userR
 	laporanHandler := &handler.LaporanHandler{Svc: laporanSvc, R: renderer}
 	pengaturanHandler := &handler.PengaturanHandler{Svc: pengaturanSvc, R: renderer}
 
+	// Data master (anggota B): nasabah, jenis sampah, profil & layanan nasabah.
+	nasabahSvc := &service.NasabahService{DB: db, Repo: &repository.NasabahRepo{DB: db}, Nomor: gudangRepo}
+	sampahSvc := &service.SampahService{DB: db, Repo: &repository.SampahRepo{DB: db}}
+	nasabahAdmin := &handler.NasabahAdminHandler{R: renderer, Svc: nasabahSvc}
+	sampahAdmin := &handler.SampahAdminHandler{R: renderer, Svc: sampahSvc}
+	nasabahMandiri := &handler.NasabahMandiriHandler{R: renderer, Svc: nasabahSvc, Jenis: sampahSvc, Pengaturan: pengaturanSvc}
+
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", halaman.Beranda)
 	mux.HandleFunc("GET /healthz", halaman.Health)
@@ -99,6 +106,9 @@ func buatRouter(cfg config.Config, db *sql.DB, renderer *handler.Renderer, userR
 	gudang.Daftarkan(mux, admin)
 	laporanHandler.Routes(mux)
 	pengaturanHandler.Routes(mux)
+	nasabahAdmin.Routes(mux)
+	sampahAdmin.Routes(mux)
+	nasabahMandiri.Routes(mux)
 
 	return mux
 }

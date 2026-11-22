@@ -1,0 +1,83 @@
+{{define "content"}}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Data master</p>
+    <h2 class="page-title">Jenis sampah &amp; harga</h2>
+    <p class="page-lead">Perubahan harga hanya berlaku untuk transaksi berikutnya. Transaksi lama tetap memakai harga saat itu.</p>
+  </div>
+  <div class="row-actions">
+    <a class="btn btn-primary" href="/admin/jenis/form">Tambah jenis</a>
+  </div>
+</section>
+
+<section class="card card-panel">
+  <form class="filter-form" method="get" action="/admin/jenis">
+    <div class="field">
+      <label for="q">Cari kode / nama</label>
+      <input id="q" name="q" type="search" value="{{.Filter.Q}}" placeholder="Contoh: PET atau Kardus">
+    </div>
+    <div class="field">
+      <label for="kategori">Kategori</label>
+      <select id="kategori" name="kategori">
+        <option value=""{{if eq .Filter.Kategori ""}} selected{{end}}>Semua</option>
+        <option value="terpilah"{{if eq .Filter.Kategori "terpilah"}} selected{{end}}>Terpilah</option>
+        <option value="campur"{{if eq .Filter.Kategori "campur"}} selected{{end}}>Campur</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="active">Status</label>
+      <select id="active" name="active">
+        <option value=""{{if eq .Filter.Aktif ""}} selected{{end}}>Semua</option>
+        <option value="1"{{if eq .Filter.Aktif "1"}} selected{{end}}>Aktif</option>
+        <option value="0"{{if eq .Filter.Aktif "0"}} selected{{end}}>Nonaktif</option>
+      </select>
+    </div>
+    <button class="btn btn-secondary" type="submit">Terapkan</button>
+  </form>
+
+  {{if .Data}}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Kode</th>
+          <th>Nama</th>
+          <th>Kategori</th>
+          <th class="num">Harga beli/kg</th>
+          <th class="num">Harga jual/kg</th>
+          <th class="num">Stok</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Data}}
+        <tr>
+          <td>{{.Kode}}</td>
+          <td>{{.Nama}}</td>
+          <td><span class="badge {{if eq .Kategori "campur"}}badge-warning{{else}}badge-info{{end}}">{{.LabelKategori}}</span></td>
+          <td class="num">{{rupiah2 .HargaBeli}}</td>
+          <td class="num">{{rupiah2 .HargaJual}}</td>
+          <td class="num">{{kg .StokKg}}</td>
+          <td><span class="badge {{if .Aktif}}badge-success{{else}}badge-neutral{{end}}">{{.LabelStatus}}</span></td>
+          <td>
+            <div class="row-actions">
+              <a class="btn btn-secondary btn-sm" href="/admin/jenis/{{.ID}}/edit">Ubah</a>
+              <form method="post" action="/admin/jenis/{{.ID}}/hapus"
+                data-confirm="Hapus jenis {{.Kode}} - {{.Nama}}? Jenis yang sudah dipakai transaksi tidak dapat dihapus.">
+                <button class="btn btn-secondary btn-sm" type="submit">Hapus</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+  <p class="empty-state">
+    {{if or .Filter.Q .Filter.Kategori .Filter.Aktif}}Tidak ada jenis sampah yang cocok dengan filter.{{else}}Belum ada jenis sampah. Klik "Tambah jenis" untuk membuat yang pertama.{{end}}
+  </p>
+  {{end}}
+</section>
+{{end}}

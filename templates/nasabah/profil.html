@@ -1,0 +1,60 @@
+{{define "content"}}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Data nasabah</p>
+    <h2 class="page-title">Profil saya</h2>
+    <p class="page-lead">Perbarui nama, alamat, dan nomor telepon Anda.</p>
+  </div>
+</section>
+
+<div class="grid-3">
+  <article class="card">
+    <p class="card-label">Nomor rekening</p>
+    <p class="card-value">{{.Profil.NoInduk}}</p>
+  </article>
+  <article class="card">
+    <p class="card-label">Email login</p>
+    <p class="card-meta">{{if .Profil.EmailAkun}}{{.Profil.EmailAkun}}{{else}}—{{end}}</p>
+  </article>
+  <article class="card">
+    <p class="card-label">Status</p>
+    <p class="card-meta"><span class="badge {{if .Profil.Aktif}}badge-success{{else}}badge-neutral{{end}}">{{.Profil.LabelStatus}}</span></p>
+  </article>
+</div>
+
+{{if .Errors}}
+<div class="flash flash-error" role="alert">
+  <span class="flash-dot" aria-hidden="true"></span>
+  <p>Periksa kembali isian yang ditandai.</p>
+</div>
+{{end}}
+
+<form class="card" method="post" action="/nasabah/profil" novalidate>
+  <div class="field">
+    <label for="nama">Nama lengkap</label>
+    <input id="nama" name="nama" type="text" maxlength="100" required autocomplete="name"
+      value="{{.Input.Nama}}"
+      {{with .Errors.nama}}aria-invalid="true" aria-describedby="err-nama"{{end}}>
+    {{with .Errors.nama}}<p class="field-error" id="err-nama">{{.}}</p>{{end}}
+  </div>
+
+  <div class="field">
+    <label for="alamat">Alamat (opsional)</label>
+    <textarea id="alamat" name="alamat" rows="3" maxlength="500" autocomplete="street-address"
+      {{with .Errors.alamat}}aria-invalid="true" aria-describedby="err-alamat"{{end}}>{{.Input.Alamat}}</textarea>
+    {{with .Errors.alamat}}<p class="field-error" id="err-alamat">{{.}}</p>{{end}}
+  </div>
+
+  <div class="field">
+    <label for="no_telp">No. telepon (opsional)</label>
+    <input id="no_telp" name="no_telp" type="tel" maxlength="20" inputmode="tel" autocomplete="tel"
+      value="{{.Input.NoTelp}}"
+      {{with .Errors.no_telp}}aria-invalid="true" aria-describedby="err-no_telp"{{end}}>
+    {{with .Errors.no_telp}}<p class="field-error" id="err-no_telp">{{.}}</p>{{end}}
+  </div>
+
+  <div class="row-actions">
+    <button class="btn btn-primary" type="submit">Simpan profil</button>
+  </div>
+</form>
+{{end}}

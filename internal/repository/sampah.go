@@ -10,6 +10,10 @@ import (
 	"github.com/KiralNevan/Berseri/internal/model"
 )
 
+// ErrKodeDipakai dikembalikan Tambah bila kode jenis sudah ada (UNIQUE KEY uq_jenis_kode).
+// Kode milik jenis yang sudah dihapus (soft delete) juga tetap terpakai.
+var ErrKodeDipakai = errors.New("kode jenis sudah dipakai")
+
 // SampahRepo berisi semua query SQL untuk tabel `jenis_sampah`.
 type SampahRepo struct {
 	DB *sql.DB
@@ -101,4 +105,129 @@ func (r *SampahRepo) GetManyForUpdate(ctx context.Context, db DBTX, ids []int64)
 		return nil, model.ErrNotFound
 	}
 	return hasil, nil
+}
+
+// Daftar mengambil jenis sampah sesuai filter (tanpa pagination: jumlah jenis sedikit).
+// Filter harus sudah dirapikan service. Jenis yang sudah dihapus tidak pernah ikut.
+func (r *SampahRepo) Daftar(ctx context.Context, f model.FilterJenis) ([]model.JenisSampah, error) {
+	kondisi := []string{"deleted_at IS NULL"}
+	var args []any
+	if f.Kategori != "" {
+		kondisi = append(kondisi, "kategori = ?")
+		args = append(args, f.Kategori)
+	}
+	if f.Q != "" {
+		kondisi = append(kondisi, "(kode LIKE ? OR nama LIKE ?)")
+		pola := "%" + f.Q + "%"
+		args = append(args, pola, pola)
+	}
+	switch f.Aktif {
+	case "1":
+		kondisi = append(kondisi, "is_active = 1")
+	case "0":
+		kondisi = append(kondisi, "is_active = 0")
+	}
+
+	return r.ambilBanyak(ctx,
+		"SELECT "+kolomJenis+" FROM jenis_sampah WHERE "+strings.Join(kondisi, " AND ")+
+			" ORDER BY kategori DESC, kode", args...)
+}
+
+// DaftarAktif mengambil semua jenis aktif. Dipakai katalog harga nasabah (T2.8)
+// dan pilihan jenis di form setoran (anggota C).
+func (r *SampahRepo) DaftarAktif(ctx context.Context) ([]model.JenisSampah, error) {
+	return r.ambilBanyak(ctx,
+		"SELECT "+kolomJenis+" FROM jenis_sampah WHERE deleted_at IS NULL AND is_active = 1"+
+			" ORDER BY kategori DESC, kode")
+}
+
+// ambilBanyak menjalankan SELECT banyak baris lalu men-scan semuanya.
+func (r *SampahRepo) ambilBanyak(ctx context.Context, query string, args ...any) ([]model.JenisSampah, error) {
+	rows, err := r.DB.QueryContext(ctx, query, args...)
+	if err != nil {
+		return nil, fmt.Errorf("daftar jenis sampah: %w", err)
+	}
+	defer rows.Close()
+
+	var hasil []model.JenisSampah
+	for rows.Next() {
+		j, err := scanJenis(rows)
+		if err != nil {
+			return nil, fmt.Errorf("scan jenis sampah: %w", err)
+		}
+		hasil = append(hasil, j)
+	}
+	return hasil, rows.Err()
+}
+
+// GetForUpdate mengambil satu jenis sampah sekaligus mengunci barisnya.
+// Dipakai service saat mengubah/menghapus master jenis.
+func (r *SampahRepo) GetForUpdate(ctx context.Context, db DBTX, id int64) (model.JenisSampah, error) {
+	row := db.QueryRowContext(ctx,
+		"SELECT "+kolomJenis+" FROM jenis_sampah WHERE id = ? AND deleted_at IS NULL FOR UPDATE", id)
+	j, err := scanJenis(row)
+	if errors.Is(err, sql.ErrNoRows) {
+		return j, model.ErrNotFound
+	}
+	if err != nil {
+		return j, fmt.Errorf("kunci jenis sampah %d: %w", id, err)
+	}
+	return j, nil
+}
+
+// Tambah menyimpan jenis baru. Stok dan nilai stok selalu mulai dari 0
+// (nilai default tabel), jadi sengaja tidak ada di INSERT.
+func (r *SampahRepo) Tambah(ctx context.Context, db DBTX, j model.JenisSampah) (int64, error) {
+	res, err := db.ExecContext(ctx,
+		"INSERT INTO jenis_sampah (kode, nama, kategori, harga_beli, harga_jual, is_active)"+
+			" VALUES (?, ?, ?, ?, ?, ?)",
+		j.Kode, j.Nama, j.Kategori, j.HargaBeli.StringFixed(2), j.HargaJual.StringFixed(2), j.Aktif)
+	if adalahDuplikat(err, "uq_jenis_kode") {
+		return 0, ErrKodeDipakai
+	}
+	if err != nil {
+		return 0, fmt.Errorf("tambah jenis sampah: %w", err)
+	}
+	return res.LastInsertId()
+}
+
+// Ubah memperbarui nama, kategori, harga, dan status. Kode, stok_kg, dan
+// nilai_stok sengaja TIDAK ada di query ini. Transaksi lama tidak terpengaruh
+// karena harganya disimpan sebagai snapshot di tabel detail masing-masing.
+func (r *SampahRepo) Ubah(ctx context.Context, db DBTX, j model.JenisSampah) error {
+	_, err := db.ExecContext(ctx,
+		"UPDATE jenis_sampah SET nama = ?, kategori = ?, harga_beli = ?, harga_jual = ?, is_active = ?"+
+			" WHERE id = ? AND deleted_at IS NULL",
+		j.Nama, j.Kategori, j.HargaBeli.StringFixed(2), j.HargaJual.StringFixed(2), j.Aktif, j.ID)
+	if err != nil {
+		return fmt.Errorf("ubah jenis sampah %d: %w", j.ID, err)
+	}
+	return nil
+}
+
+// DipakaiTransaksi mengecek apakah jenis sudah muncul di setoran, pemilahan
+// (sebagai bahan campur maupun hasil), atau penjualan. Jenis seperti ini tidak
+// boleh dihapus, hanya boleh dinonaktifkan.
+func (r *SampahRepo) DipakaiTransaksi(ctx context.Context, db DBTX, id int64) (bool, error) {
+	var dipakai bool
+	err := db.QueryRowContext(ctx,
+		"SELECT EXISTS(SELECT 1 FROM setoran_detail WHERE jenis_sampah_id = ?)"+
+			" OR EXISTS(SELECT 1 FROM pemilahan WHERE jenis_sampah_campur_id = ?)"+
+			" OR EXISTS(SELECT 1 FROM pemilahan_detail WHERE jenis_sampah_id = ?)"+
+			" OR EXISTS(SELECT 1 FROM penjualan_detail WHERE jenis_sampah_id = ?)",
+		id, id, id, id).Scan(&dipakai)
+	if err != nil {
+		return false, fmt.Errorf("cek pemakaian jenis %d: %w", id, err)
+	}
+	return dipakai, nil
+}
+
+// HapusSoft mengarsipkan jenis sampah: deleted_at diisi dan status nonaktif.
+func (r *SampahRepo) HapusSoft(ctx context.Context, db DBTX, id int64) error {
+	res, err := db.ExecContext(ctx,
+		"UPDATE jenis_sampah SET deleted_at = NOW(), is_active = 0 WHERE id = ? AND deleted_at IS NULL", id)
+	if err != nil {
+		return fmt.Errorf("hapus jenis sampah %d: %w", id, err)
+	}
+	return pastikanAdaBaris(res)
 }
