@@ -22,7 +22,7 @@ func WajibLogin(next http.Handler) http.Handler {
 func WajibRole(role string, next http.Handler) http.Handler {
 	return WajibLogin(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if UserDari(r.Context()).Role != role {
-			http.Error(w, "Akses ditolak.", http.StatusForbidden)
+			tampilGagal(w, r, http.StatusForbidden, "Anda tidak memiliki akses ke halaman ini.")
 			return
 		}
 		next.ServeHTTP(w, r)

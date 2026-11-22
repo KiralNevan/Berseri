@@ -1,0 +1,35 @@
+{{define "content"}}
+<p class="eyebrow">Masuk</p>
+<h2>Selamat datang kembali</h2>
+<p class="muted">Masuk dengan akun admin atau nasabah untuk melanjutkan.</p>
+
+{{if .Error}}
+<div class="flash flash-error" role="alert">
+  <span class="flash-dot" aria-hidden="true"></span>
+  <p>{{ .Error }}</p>
+</div>
+{{end}}
+
+<form method="post" action="/login">
+  <input type="hidden" name="next" value="{{ .LoginForm.Next }}">
+
+  <div class="field">
+    <label for="identifier">Email atau username</label>
+    <input id="identifier" name="identifier" type="text" autocomplete="username" required
+      value="{{ .LoginForm.Identifier }}"
+      {{if .Error}}aria-invalid="true"{{end}}>
+  </div>
+
+  <div class="field">
+    <label for="password">Kata sandi</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required
+      {{if .Error}}aria-invalid="true"{{end}}>
+  </div>
+
+  <div class="row-actions">
+    <button class="btn btn-primary btn-block" type="submit">Masuk</button>
+  </div>
+</form>
+
+<p class="muted">Belum punya akun? <a href="/register">Daftar sebagai nasabah</a>.</p>
+{{end}}

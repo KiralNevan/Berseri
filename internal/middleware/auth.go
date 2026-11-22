@@ -2,9 +2,11 @@ package middleware
 
 import (
 	"context"
+	"net/http"
 	"net/url"
 	"strings"
 
+	"github.com/KiralNevan/Berseri/internal/auth"
 	"github.com/KiralNevan/Berseri/internal/model"
 )
 
@@ -36,4 +38,29 @@ func PathInternal(s string) string {
 		return ""
 	}
 	return s
+}
+
+type PemuatPengguna interface {
+	Muat(ctx context.Context, userID int64) (model.User, error)
+}
+
+type SesiConfig struct {
+	Secret string
+}
+
+func MuatSesi(cfg SesiConfig, pemuat PemuatPengguna) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if c, err := r.Cookie(auth.CookieName); err == nil {
+				if data, err := auth.Verifikasi(cfg.Secret, c.Value); err == nil {
+					if u, err := pemuat.Muat(r.Context(), data.UserID); err == nil {
+						if u.Aktif && u.SessionVersion == data.SessionVersion {
+							r = r.WithContext(DenganUser(r.Context(), u))
+						}
+					}
+				}
+			}
+			next.ServeHTTP(w, r)
+		})
+	}
 }
