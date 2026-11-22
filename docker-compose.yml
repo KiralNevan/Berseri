@@ -1,0 +1,49 @@
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: berseri_root_dev
+      MYSQL_DATABASE: bank_sampah
+    ports:
+      - "127.0.0.1:3306:3306" # SECURITY.md §4.11: jangan ekspos ke internet; hanya loopback host.
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-pberseri_root_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  seed:
+    build: .
+    entrypoint: ["./berseri-seed"]
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_DSN: "root:berseri_root_dev@tcp(db:3306)/bank_sampah?parseTime=true&loc=UTC"
+
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      seed:
+        condition: service_completed_successfully
+    ports:
+      - "8080:8080"
+    environment:
+      ADDR: ":8080"
+      DB_DSN: "root:berseri_root_dev@tcp(db:3306)/bank_sampah?parseTime=true&loc=UTC"
+      SESSION_SECRET: "change-me-min-32-bytes-xxxxxxxxxxxxxxxx"
+      CRON_SECRET: "change-me-min-16-bytes"
+      APP_TZ: "Asia/Jakarta"
+      BASE_URL: "http://localhost:8080"
+      COOKIE_SECURE: "false"
+
+volumes:
+  db_data:

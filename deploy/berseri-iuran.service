@@ -1,0 +1,27 @@
+; deploy/berseri-iuran.service — pemicu cron iuran bulanan (TODO.md T6.8)
+; Dipanggil oleh berseri-iuran.timer tiap tanggal 1. Lihat API.md §11.1
+; untuk kontrak endpoint (POST /cron/iuran-bulanan, header X-Cron-Secret,
+; body {"periode":"YYYY-MM"}).
+;
+; CRON_SECRET dibaca dari /opt/berseri/.env lalu dipakai lewat variabel
+; shell $CRON_SECRET (lihat ExecStart). Endpoint idempoten (SECURITY.md
+; §4.9) sehingga aman dipanggil ulang bila sebelumnya gagal/timeout.
+
+[Unit]
+Description=Berseri — jalankan iuran bulanan (cron)
+After=network.target
+
+[Service]
+Type=oneshot
+User=berseri
+Group=berseri
+EnvironmentFile=/opt/berseri/.env
+ExecStart=/bin/sh -c 'curl --fail --silent --show-error \
+  --max-time 30 \
+  -X POST "$BASE_URL/cron/iuran-bulanan" \
+  -H "X-Cron-Secret: $CRON_SECRET" \
+  -H "Content-Type: application/json" \
+  -d "{\"periode\":\"$(date +%%Y-%%m)\"}"'
+
+NoNewPrivileges=true
+PrivateTmp=true
