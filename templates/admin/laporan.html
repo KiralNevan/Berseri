@@ -1,5 +1,11 @@
 {{define "content"}}
-<section class="page-head">
+<div class="print-only print-header">
+  <h1>Laporan Keuangan</h1>
+  <p>Bank Sampah Berseri</p>
+  <p>Periode: {{ .LabelBulan }} · Dicetak: {{ tanggal_panjang .TanggalCetak }}</p>
+</div>
+
+<section class="page-head no-print">
   <div>
     <p class="eyebrow">Laporan</p>
     <h2 class="page-title">Laporan Keuangan</h2>
@@ -10,7 +16,7 @@
   </div>
 </section>
 
-<form class="filter-form" method="get" action="/admin/laporan">
+<form class="filter-form no-print" method="get" action="/admin/laporan">
   <div class="field">
     <label for="bulan">Periode</label>
     <input type="month" id="bulan" name="bulan" value="{{ .Bulan }}">

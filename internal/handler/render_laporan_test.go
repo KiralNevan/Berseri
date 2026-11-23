@@ -66,6 +66,7 @@ func laporanContoh() model.LaporanView {
 		TotalHPP:        decimal.RequireFromString("577300"),
 		TotalLaba:       decimal.RequireFromString("148700"),
 		TotalMargin:     decimal.RequireFromString("20.48"),
+		TanggalCetak:    time.Date(2026, 11, 30, 10, 15, 0, 0, time.FixedZone("WIB", 7*60*60)),
 		Baris: []model.LabaJenis{
 			{
 				ID: 1, Kode: "KRD", Nama: "Kardus",
@@ -154,6 +155,9 @@ func TestRenderLaporan(t *testing.T) {
 		`id="chart-laba"`,
 		"Cetak Laporan",
 		`name="bulan"`,
+		"Bank Sampah Berseri",
+		"Periode: November 2026",
+		"Dicetak: 30 Nov 2026 10:15",
 	} {
 		if !strings.Contains(body, potongan) {
 			t.Fatalf("body tidak memuat %q", potongan)

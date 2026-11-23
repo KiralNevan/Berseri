@@ -47,6 +47,10 @@ func main() {
 		slog.Error("seed nasabah demo gagal", "error", err)
 		os.Exit(1)
 	}
+	if err := seedDemo(ctx, db); err != nil {
+		slog.Error("seed data demo gagal", "error", err)
+		os.Exit(1)
+	}
 
 	slog.Info("seed akun demo selesai (README.md § Akun demo)",
 		"admin", "admin / admin123",

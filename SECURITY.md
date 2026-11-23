@@ -208,19 +208,44 @@ form-action 'self';
 - [ ] `SESSION_SECRET` & `CRON_SECRET` acak, bukan default.
 - [ ] Akun demo diganti/dinonaktifkan.
 - [ ] MySQL user aplikasi bukan root; port tidak terbuka.
-- [ ] Semua query parameterized (review `grep -R "Sprintf.*SELECT"`).
-- [ ] Tidak ada `template.HTML`/`template.JS` dengan data pengguna.
-- [ ] Tidak ada `innerHTML` dengan data pengguna.
-- [ ] Header keamanan & CSP terpasang (tanpa CDN).
-- [ ] Rate limit login/register aktif.
-- [ ] Origin check POST aktif.
-- [ ] `next` hanya menerima path internal.
-- [ ] Error 500 tidak membocorkan stack trace.
-- [ ] Log tidak memuat password/cookie.
+- [x] Semua query parameterized (review `grep -R "Sprintf.*SELECT"`).
+- [x] Tidak ada `template.HTML`/`template.JS` dengan data pengguna.
+- [x] Tidak ada `innerHTML` dengan data pengguna.
+- [x] Header keamanan & CSP terpasang (tanpa CDN).
+- [x] Rate limit login/register aktif.
+- [x] Origin check POST aktif.
+- [x] `next` hanya menerima path internal.
+- [x] Error 500 tidak membocorkan stack trace.
+- [x] Log tidak memuat password/cookie.
 - [ ] Backup berjalan & restore diuji.
 - [ ] Dependensi diperbarui; tidak ada CVE kritis.
-- [ ] Uji otorisasi lintas peran & kepemilikan.
-- [ ] Rekonsiliasi saldo 0 selisih.
+- [x] Uji otorisasi lintas peran & kepemilikan.
+- [x] Rekonsiliasi saldo 0 selisih.
+
+### 7a. Bukti audit — 23 November 2026
+
+| Item | Bukti | Status |
+| --- | --- | --- |
+| Query parameterized | Tidak ada `Sprintf` yang membentuk SQL; semua query memakai `?` | ✅ kode |
+| Tanpa `template.HTML`/`template.JS` data pengguna | `template.JS` hanya dari `json.Marshal` grafik (`ChartSetoran`, `ChartStok`, `ChartLaba`) | ✅ kode |
+| Tanpa `innerHTML` | `static/js/*.js` memakai `textContent`/API Chart.js | ✅ kode |
+| Header & CSP | CSP, `nosniff`, `frame-ancestors 'none'`, `Referrer-Policy`, `Permissions-Policy` terpasang; HSTS saat produksi | ✅ live |
+| Rate limit | Login 5/menit/IP; register 3/jam/IP; probe menghasilkan `429` | ✅ live |
+| Origin check | POST `Origin` asing → `403` | ✅ live |
+| `next` internal | `?next=https://evil.example` diabaikan; redirect tetap internal | ✅ live |
+| Error 500 | Halaman error generik; tes `TestPemilahan_ErrorServerJadi500TanpaBocor` | ✅ tes |
+| Logging | Review handler/service: tidak ada password, cookie, token, atau body lengkap di log | ✅ review |
+| Otorisasi | Tes role guard + probe nasabah ke `/admin/` → `403` | ✅ tes + live |
+| Rekonsiliasi | `SUM(mutasi_saldo) = saldo` untuk semua nasabah → 0 selisih; laba header = Σ detail → 0 selisih | ✅ DB nyata |
+| Body terlalu besar | 2 MB → `413` (limit 1 MB) | ✅ live |
+| TLS & cookie Secure | Dev `COOKIE_SECURE=false`; wajib `true` + TLS di produksi | ⏳ produksi |
+| Secret acak | `.env.example` hanya placeholder; produksi wajib generate | ⏳ produksi |
+| Akun demo | `admin/admin123`, `budi@example.com/nasabah123` hanya untuk dev | ⏳ produksi |
+| User MySQL | Dev memakai `root`; produksi wajib user hak minimum | ⏳ produksi |
+| Backup/restore | Belum dijalankan | ⏳ operasional |
+| Dependensi | `go list -m -u all` menunjukkan versi lebih baru; `govulncheck` gagal karena `sum.golang.org` | ⏳ tindak lanjut |
+
+Rincian lengkap: [LAPORAN-QA.md](./LAPORAN-QA.md) §5.
 
 ## 8. Respons insiden
 

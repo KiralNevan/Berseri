@@ -12,7 +12,11 @@ func (r *Renderer) Gagal(w http.ResponseWriter, req *http.Request, err error) {
 	status := http.StatusInternalServerError
 	pesan := "Terjadi kesalahan pada server. Coba lagi beberapa saat lagi."
 
+	var terlaluBesar *http.MaxBytesError
 	switch {
+	case errors.As(err, &terlaluBesar):
+		status = http.StatusRequestEntityTooLarge
+		pesan = "Ukuran permintaan melebihi batas 1 MB."
 	case errors.Is(err, model.ErrNotFound):
 		status = http.StatusNotFound
 		pesan = "Halaman atau data yang Anda cari tidak ditemukan."
@@ -61,6 +65,8 @@ func judulStatus(status int) string {
 		return "Data belum valid"
 	case http.StatusTooManyRequests:
 		return "Terlalu banyak percobaan"
+	case http.StatusRequestEntityTooLarge:
+		return "Permintaan terlalu besar"
 	default:
 		return "Terjadi kesalahan"
 	}

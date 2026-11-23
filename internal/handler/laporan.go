@@ -53,6 +53,7 @@ func (h *LaporanHandler) Keuangan(w http.ResponseWriter, r *http.Request) {
 		h.R.Gagal(w, r, err)
 		return
 	}
+	v.TanggalCetak = h.sekarang()
 	v.PageData = model.PageData{
 		Title:  "Laporan Keuangan",
 		Active: "laporan",

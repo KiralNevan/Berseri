@@ -11,14 +11,17 @@
 
 | Task | Status | Catatan |
 | --- | --- | --- |
-| T5.1 | Selesai | Repo + service + tes; data nyata menunggu setoran C |
-| T5.2 | Selesai | Repo + service + tes; data nyata menunggu penjualan D |
-| T5.3–T5.4 | Selesai | Template + render test; akses lewat router menunggu A Fase 1 |
-| T5.5 | Selesai | Chart.js 4.6.1 + `charts.js` dimuat di halaman chart dengan fallback tabel |
+| T5.1 | Selesai | Repo + service + tes; angka dashboard cocok query DB nyata |
+| T5.2 | Selesai | Repo + service + tes; total = Σ detail, 0 selisih |
+| T5.3–T5.4 | Selesai | Template + render test; route aktif lewat `cmd/web` |
+| T5.5 | Selesai | Chart.js 4.6.1 + `charts.js` hanya di halaman chart; fallback tabel terbukti tanpa JS |
 | T5.6 | Selesai | Repo/service/handler/template + tes; route disambungkan A |
-| T6.1 | Belum mulai | Koordinasi tes seluruh domain |
-| T6.4–T6.6 | Belum mulai | Audit, a11y/responsif, seed demo |
-| T6.9–T6.10 | Belum mulai | README final, UAT |
+| T6.1 | Selesai (lokal) | U-01–U-27 27/27; integration & render test; CI remote belum diverifikasi |
+| T6.4 | Selesai dengan catatan | 0 temuan kritis; 2 diperbaiki; `govulncheck` terblokir, dependensi tertinggal |
+| T6.5 | Selesai | Lighthouse login 97/100, dashboard 100/100; responsif, keyboard, cetak, tanpa JS |
+| T6.6 | Selesai | `cmd/seed/demo.go` lewat service; idempoten; rekonsiliasi 0 |
+| T6.9 | Selesai | README + 6 screenshot; quick start DB baru terverifikasi |
+| T6.10 | Siap dijalankan | Skenario & tabel UAT tersedia; menunggu pengurus untuk eksekusi/tanda tangan |
 
 > E bekerja paling awal pada **lapisan baca** (laporan, pengaturan) yang tidak bergantung pada UI orang lain.
 
@@ -249,7 +252,7 @@ Tahap 6                      T6.6 seed demo, T6.9 README, T6.10 UAT
   - Saat chart berhasil dibuat, sembunyikan tabel fallback (`[data-chart-fallback]`) atau tampilkan container chart.
   - Tanpa JS / gagal parse: tabel fallback tetap terlihat, tidak ada error console.
   - Hormati preferensi ukuran; `maintainAspectRatio: false`.
-- [ ] Muat `charts.js` hanya di halaman yang punya chart (beranda/laporan).
+- [x] Muat `charts.js` hanya di halaman yang punya chart (beranda/laporan).
 - **Acceptance:** grafik tampil; tanpa JS tabel tampil; data pengguna tidak masuk `template.HTML`.
 - **Tes manual:** JS mati, data kosong, nama jenis berisi karakter khusus.
 
@@ -259,9 +262,9 @@ Tahap 6                      T6.6 seed demo, T6.9 README, T6.10 UAT
 
 ### T6.1 — Koordinasi unit test U-01–U-27
 
-- [ ] Buat peta kasus → pemilik dan cek keberadaan tes di repo (bukan hanya lulus di mesin masing-masing).
-- [ ] E sendiri menulis: laporan (KPI, margin, rentang bulan, total vs detail), pengaturan (validasi, upsert), render halaman E, chart JSON.
-- [ ] Jalankan verifikasi penuh minimal 2×/minggu dan sebelum rilis:
+- [x] Buat peta kasus → pemilik dan cek keberadaan tes di repo (bukan hanya lulus di mesin masing-masing).
+- [x] E sendiri menulis: laporan (KPI, margin, rentang bulan, total vs detail), pengaturan (validasi, upsert), render halaman E, chart JSON.
+- [x] Jalankan verifikasi penuh minimal 2×/minggu dan sebelum rilis:
   ```bash
   gofmt -l .
   go vet ./...
@@ -269,8 +272,8 @@ Tahap 6                      T6.6 seed demo, T6.9 README, T6.10 UAT
   go test ./...
   go test -race -p 1 ./...
   ```
-- [ ] Pastikan CI (TESTING §9) aktif: MySQL service, schema + seed, `DB_DSN`, secret.
-- [ ] Catat celah di `LAPORAN-QA.md` (lihat §8).
+- [ ] Pastikan CI (TESTING §9) aktif: MySQL service, schema + seed, `DB_DSN`, secret. *(Konfigurasi ada; belum diverifikasi berjalan di GitHub.)*
+- [x] Catat celah di `LAPORAN-QA.md` (lihat §8).
 
 **Peta pemilik kasus:**
 
@@ -285,50 +288,50 @@ Tahap 6                      T6.6 seed demo, T6.9 README, T6.10 UAT
 
 ### T6.4 — Audit keamanan
 
-- [ ] Telusuri checklist [SECURITY.md](./SECURITY.md) §7 dan tandai bukti per item.
-- [ ] Periksa: `template.HTML`/`template.JS` (hanya chart JSON), `innerHTML`, `Sprintf` + SQL, log password/cookie, cookie flags, Origin check, rate limit, `next` internal, error 500 tanpa stack trace, otorisasi lintas peran & kepemilikan.
-- [ ] Jalankan `govulncheck ./...` (bila tersedia) dan `go list -m -u all` untuk dependensi.
-- [ ] Verifikasi tidak ada secret/demo credential sensitif di repo; akun demo terdokumentasi aman.
-- [ ] Rekonsiliasi saldo & stok 0 selisih (DATABASE §7.1) di DB dev.
+- [x] Telusuri checklist [SECURITY.md](./SECURITY.md) §7 dan tandai bukti per item.
+- [x] Periksa: `template.HTML`/`template.JS` (hanya chart JSON), `innerHTML`, `Sprintf` + SQL, log password/cookie, cookie flags, Origin check, rate limit, `next` internal, error 500 tanpa stack trace, otorisasi lintas peran & kepemilikan.
+- [ ] Jalankan `govulncheck ./...` (bila tersedia) dan `go list -m -u all` untuk dependensi. *( `go list -m -u all` selesai; `govulncheck` gagal karena `sum.golang.org` stream error.)*
+- [x] Verifikasi tidak ada secret/demo credential sensitif di repo; akun demo terdokumentasi aman.
+- [x] Rekonsiliasi saldo & stok 0 selisih (DATABASE §7.1) di DB dev.
 - **Output:** checklist terisi + daftar temuan (severity, bukti, perbaikan, status) di `LAPORAN-QA.md`.
 
 ---
 
 ### T6.5 — Responsif & a11y
 
-- [ ] Uji 360/768/1280 px: tidak ada overflow horizontal; KPI menumpuk; tabel bisa di-scroll.
-- [ ] Keyboard: Tab mencapai semua kontrol, fokus terlihat, modal/`<dialog>` bisa `Esc`.
-- [ ] Kontras WCAG AA; label form `for`/`id`; pesan error terbaca pembaca layar.
-- [ ] Grafik: `aria-label`/ringkasan teks + tabel fallback.
-- [ ] Cetak: A4, header/tanggal/periode, sidebar & tombol hilang.
-- [ ] Lighthouse halaman login & dashboard: Performance ≥ 85, Accessibility ≥ 90.
+- [x] Uji 360/768/1280 px: tidak ada overflow horizontal; KPI menumpuk; tabel bisa di-scroll.
+- [x] Keyboard: Tab mencapai semua kontrol, fokus terlihat, modal/`<dialog>` bisa `Esc`. *(Tidak ada dialog kustom; konfirmasi memakai `window.confirm`.)*
+- [x] Kontras WCAG AA; label form `for`/`id`; pesan error terbaca pembaca layar.
+- [x] Grafik: `aria-label`/ringkasan teks + tabel fallback.
+- [x] Cetak: A4, header/tanggal/periode, sidebar & tombol hilang.
+- [x] Lighthouse halaman login & dashboard: Performance ≥ 85, Accessibility ≥ 90. *(Login 100/97, dashboard 100/100; temuan `main` landmark di login dicatat QA-01.)*
 
 ---
 
 ### T6.6 — Seed demo lengkap
 
-- [ ] Buat `cmd/seed/demo.go` (paket `main`, file baru) berisi data: beberapa nasabah, setoran multi-bulan, penjualan, stok, sehingga dashboard/laporan terisi.
-- [ ] Koordinasi dengan A agar `cmd/seed/main.go` memanggil `seedDemo(...)` setelah akun demo; tetap idempoten/aman diulang bila memungkinkan.
-- [ ] Jangan mengubah saldo/stok di luar service. Untuk data demo, panggil service domain (C/D) atau jalankan lewat helper resmi; bila terpaksa SQL, dokumentasikan dan pastikan invariant (`SUM(mutasi)=saldo`, `laba header=Σ detail`).
-- **Acceptance:** setelah seed, `/admin` dan `/admin/laporan?bulan=...` berisi data bermakna; angka konsisten.
+- [x] Buat `cmd/seed/demo.go` (paket `main`, file baru) berisi data: beberapa nasabah, setoran multi-bulan, penjualan, stok, sehingga dashboard/laporan terisi.
+- [x] Koordinasi dengan A agar `cmd/seed/main.go` memanggil `seedDemo(...)` setelah akun demo; tetap idempoten/aman diulang bila memungkinkan.
+- [x] Jangan mengubah saldo/stok di luar service. Untuk data demo, panggil service domain (C/D) atau jalankan lewat helper resmi; bila terpaksa SQL, dokumentasikan dan pastikan invariant (`SUM(mutasi)=saldo`, `laba header=Σ detail`).
+- **Acceptance:** setelah seed, `/admin` dan `/admin/laporan?bulan=...` berisi data bermakna; angka konsisten. *(Terverifikasi: laba Rp 33.085, saldo Rp 485.950, stok 131,34 kg; rekonsiliasi 0.)*
 
 ---
 
 ### T6.9 — README final + screenshot
 
-- [ ] Perbarui status proyek (bukan "Fase 0"), fitur, akun demo, perintah, struktur, troubleshooting, dan tautan dokumen.
-- [ ] Tambah screenshot: login, dashboard admin, laporan, tabungan nasabah, stok → `docs/screenshots/`.
-- [ ] Verifikasi ulang quick start dari repo bersih (DB baru) dan tulis hasilnya.
-- [ ] Jangan menaruh secret asli di README.
+- [x] Perbarui status proyek (bukan "Fase 0"), fitur, akun demo, perintah, struktur, troubleshooting, dan tautan dokumen.
+- [x] Tambah screenshot: login, dashboard admin, laporan, tabungan nasabah, stok → `docs/screenshots/`. *(6 file, termasuk pengaturan.)*
+- [x] Verifikasi ulang quick start dari repo bersih (DB baru) dan tulis hasilnya. *(DB `bank_sampah_qa`; login & laporan 200; angka cocok.)*
+- [x] Jangan menaruh secret asli di README.
 
 ---
 
 ### T6.10 — UAT dengan pengurus
 
-- [ ] Siapkan skenario UAT dari [TESTING.md](./TESTING.md) §6 (setoran, tarik, iuran, pemilahan, penjualan, laporan, otorisasi, tanpa JS) dalam bahasa pengguna.
-- [ ] Sediakan `LAPORAN-QA.md` berisi tabel: skenario, langkah, hasil diharapkan, hasil aktual, status, catatan.
-- [ ] Jalankan bersama pengurus; catat temuan; prioritas perbaikan; ulangi skenario yang gagal.
-- [ ] Tanda tangan/approval pengurus (nama, tanggal) di dokumen yang sama.
+- [x] Siapkan skenario UAT dari [TESTING.md](./TESTING.md) §6 (setoran, tarik, iuran, pemilahan, penjualan, laporan, otorisasi, tanpa JS) dalam bahasa pengguna.
+- [x] Sediakan `LAPORAN-QA.md` berisi tabel: skenario, langkah, hasil diharapkan, hasil aktual, status, catatan.
+- [ ] Jalankan bersama pengurus; catat temuan; prioritas perbaikan; ulangi skenario yang gagal. *(Menunggu jadwal pengurus.)*
+- [ ] Tanda tangan/approval pengurus (nama, tanggal) di dokumen yang sama. *(Blok tanda tangan sudah disiapkan.)*
 
 ---
 
@@ -409,15 +412,15 @@ HAVING ABS(n.saldo - ledger) > 0.009;
 
 ## 9. Definition of Done (E)
 
-- [ ] Dashboard: 5 KPI, 2 grafik, stok, setoran terbaru, CTA, empty state; angka cocok query manual.
-- [ ] Laporan: filter bulan, 4 KPI, tabel per jenis, margin benar, empty state, cetak A4.
-- [ ] Chart.js vendored (tanpa CDN), fallback tabel tanpa JS, tidak ada XSS.
-- [ ] Pengaturan GET/POST + validasi + flash + nilai lama.
-- [ ] Unit/integration/render test E lulus; U-01–U-27 terverifikasi.
-- [ ] Audit keamanan & a11y/responsif selesai; temuan kritis nol.
-- [ ] Seed demo mengisi dashboard/laporan; README final; UAT disetujui.
-- [ ] `gofmt`, `go vet`, `go build`, `go test`, `go test -race -p 1` hijau.
-- [ ] Tidak ada perubahan file milik orang lain tanpa koordinasi; diff bersih.
+- [x] Dashboard: 5 KPI, 2 grafik, stok, setoran terbaru, CTA, empty state; angka cocok query manual.
+- [x] Laporan: filter bulan, 4 KPI, tabel per jenis, margin benar, empty state, cetak A4.
+- [x] Chart.js vendored (tanpa CDN), fallback tabel tanpa JS, tidak ada XSS.
+- [x] Pengaturan GET/POST + validasi + flash + nilai lama.
+- [x] Unit/integration/render test E lulus; U-01–U-27 terverifikasi.
+- [x] Audit keamanan & a11y/responsif selesai; temuan kritis nol.
+- [ ] Seed demo mengisi dashboard/laporan; README final; UAT disetujui. *(Seed & README selesai; UAT menunggu pengurus.)*
+- [x] `gofmt`, `go vet`, `go build`, `go test`, `go test -race -p 1` hijau.
+- [ ] Tidak ada perubahan file milik orang lain tanpa koordinasi; diff bersih. *(Perubahan belum di-commit; `cmd/seed/main.go` diubah satu baris sesuai kontrak T6.6.)*
 
 ---
 

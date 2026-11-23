@@ -1,0 +1,617 @@
+{
+  "pages": [
+    {
+      "file": "dashboard.png",
+      "size": {
+        "width": 1440,
+        "height": 1227
+      },
+      "diag": {
+        "title": "Dashboard — Berseri",
+        "url": "http://localhost:8091/admin/",
+        "chartLib": "function",
+        "boxes": [
+          {
+            "hidden": false,
+            "w": 618,
+            "h": 260
+          },
+          {
+            "hidden": false,
+            "w": 430,
+            "h": 260
+          }
+        ],
+        "canvases": [
+          {
+            "w": 618,
+            "h": 260,
+            "aria": "Grafik Setoran (kg), total 99.5"
+          },
+          {
+            "w": 429,
+            "h": 260,
+            "aria": "Grafik Stok per jenis (kg), total 131.34"
+          }
+        ],
+        "fallbacks": [
+          true,
+          true
+        ],
+        "h1": "Dashboard",
+        "overflow": {
+          "scrollWidth": 1440,
+          "innerWidth": 1440
+        },
+        "kpiColumns": "217.594px 217.594px 217.609px 217.594px 217.609px",
+        "tables": [
+          {
+            "client": 0,
+            "scroll": 0
+          },
+          {
+            "client": 0,
+            "scroll": 0
+          },
+          {
+            "client": 1110,
+            "scroll": 1110
+          }
+        ]
+      },
+      "errors": [],
+      "exceptions": []
+    },
+    {
+      "file": "laporan.png",
+      "size": {
+        "width": 1440,
+        "height": 1236
+      },
+      "diag": {
+        "title": "Laporan Keuangan — Berseri",
+        "url": "http://localhost:8091/admin/laporan?bulan=2026-11",
+        "chartLib": "function",
+        "boxes": [
+          {
+            "hidden": false,
+            "w": 1110,
+            "h": 260
+          }
+        ],
+        "canvases": [
+          {
+            "w": 1110,
+            "h": 260,
+            "aria": "Grafik Keuntungan per jenis, total 33085"
+          }
+        ],
+        "fallbacks": [
+          true
+        ],
+        "h1": "Laporan Keuangan",
+        "overflow": {
+          "scrollWidth": 1440,
+          "innerWidth": 1440
+        },
+        "kpiColumns": "276px 276px 276px 276px",
+        "tables": [
+          {
+            "client": 1110,
+            "scroll": 1110
+          },
+          {
+            "client": 0,
+            "scroll": 0
+          }
+        ]
+      },
+      "errors": [],
+      "exceptions": []
+    },
+    {
+      "file": "stok.png",
+      "size": {
+        "width": 1440,
+        "height": 1000
+      },
+      "diag": {
+        "title": "Stok Gudang — Berseri",
+        "url": "http://localhost:8091/admin/stok",
+        "chartLib": "undefined",
+        "boxes": [],
+        "canvases": [],
+        "fallbacks": [],
+        "h1": "Stok gudang",
+        "overflow": {
+          "scrollWidth": 1440,
+          "innerWidth": 1440
+        },
+        "kpiColumns": null,
+        "tables": [
+          {
+            "client": 1110,
+            "scroll": 1110
+          }
+        ]
+      },
+      "errors": [],
+      "exceptions": []
+    },
+    {
+      "file": "pengaturan.png",
+      "size": {
+        "width": 1440,
+        "height": 1000
+      },
+      "diag": {
+        "title": "Pengaturan — Berseri",
+        "url": "http://localhost:8091/admin/pengaturan",
+        "chartLib": "undefined",
+        "boxes": [],
+        "canvases": [],
+        "fallbacks": [],
+        "h1": "Pengaturan Bank Sampah",
+        "overflow": {
+          "scrollWidth": 1440,
+          "innerWidth": 1440
+        },
+        "kpiColumns": null,
+        "tables": []
+      },
+      "errors": [],
+      "exceptions": []
+    },
+    {
+      "file": "nasabah-beranda.png",
+      "size": {
+        "width": 1440,
+        "height": 1186
+      },
+      "diag": {
+        "title": "Beranda — Berseri",
+        "url": "http://localhost:8091/nasabah/beranda",
+        "chartLib": "function",
+        "boxes": [
+          {
+            "hidden": false,
+            "w": 1110,
+            "h": 260
+          }
+        ],
+        "canvases": [
+          {
+            "w": 1110,
+            "h": 260,
+            "aria": "Grafik Kontribusi sampah (kg)"
+          }
+        ],
+        "fallbacks": [
+          true
+        ],
+        "h1": "Selamat datang, Budi Santoso!",
+        "overflow": {
+          "scrollWidth": 1440,
+          "innerWidth": 1440
+        },
+        "kpiColumns": null,
+        "tables": [
+          {
+            "client": 0,
+            "scroll": 0
+          },
+          {
+            "client": 1110,
+            "scroll": 1110
+          }
+        ]
+      },
+      "errors": [],
+      "exceptions": []
+    }
+  ],
+  "responsive": [
+    {
+      "page": "dashboard",
+      "width": 360,
+      "title": "Dashboard — Berseri",
+      "url": "http://localhost:8091/admin/",
+      "chartLib": "function",
+      "boxes": [
+        {
+          "hidden": false,
+          "w": 286,
+          "h": 260
+        },
+        {
+          "hidden": false,
+          "w": 286,
+          "h": 260
+        }
+      ],
+      "canvases": [
+        {
+          "w": 286,
+          "h": 260,
+          "aria": "Grafik Setoran (kg), total 99.5"
+        },
+        {
+          "w": 286,
+          "h": 260,
+          "aria": "Grafik Stok per jenis (kg), total 131.34"
+        }
+      ],
+      "fallbacks": [
+        true,
+        true
+      ],
+      "h1": "Dashboard",
+      "overflow": {
+        "scrollWidth": 360,
+        "innerWidth": 360
+      },
+      "kpiColumns": "328px",
+      "tables": [
+        {
+          "client": 0,
+          "scroll": 0
+        },
+        {
+          "client": 0,
+          "scroll": 0
+        },
+        {
+          "client": 286,
+          "scroll": 582
+        }
+      ]
+    },
+    {
+      "page": "dashboard",
+      "width": 768,
+      "title": "Dashboard — Berseri",
+      "url": "http://localhost:8091/admin/",
+      "chartLib": "function",
+      "boxes": [
+        {
+          "hidden": false,
+          "w": 678,
+          "h": 260
+        },
+        {
+          "hidden": false,
+          "w": 678,
+          "h": 260
+        }
+      ],
+      "canvases": [
+        {
+          "w": 678,
+          "h": 260,
+          "aria": "Grafik Setoran (kg), total 99.5"
+        },
+        {
+          "w": 678,
+          "h": 260,
+          "aria": "Grafik Stok per jenis (kg), total 131.34"
+        }
+      ],
+      "fallbacks": [
+        true,
+        true
+      ],
+      "h1": "Dashboard",
+      "overflow": {
+        "scrollWidth": 768,
+        "innerWidth": 768
+      },
+      "kpiColumns": "229.328px 229.328px 229.328px",
+      "tables": [
+        {
+          "client": 0,
+          "scroll": 0
+        },
+        {
+          "client": 0,
+          "scroll": 0
+        },
+        {
+          "client": 678,
+          "scroll": 678
+        }
+      ]
+    },
+    {
+      "page": "dashboard",
+      "width": 1280,
+      "title": "Dashboard — Berseri",
+      "url": "http://localhost:8091/admin/",
+      "chartLib": "function",
+      "boxes": [
+        {
+          "hidden": false,
+          "w": 525,
+          "h": 260
+        },
+        {
+          "hidden": false,
+          "w": 363,
+          "h": 260
+        }
+      ],
+      "canvases": [
+        {
+          "w": 525,
+          "h": 260,
+          "aria": "Grafik Setoran (kg), total 99.5"
+        },
+        {
+          "w": 363,
+          "h": 260,
+          "aria": "Grafik Stok per jenis (kg), total 131.34"
+        }
+      ],
+      "fallbacks": [
+        true,
+        true
+      ],
+      "h1": "Dashboard",
+      "overflow": {
+        "scrollWidth": 1280,
+        "innerWidth": 1280
+      },
+      "kpiColumns": "236px 236px 236px 236px",
+      "tables": [
+        {
+          "client": 0,
+          "scroll": 0
+        },
+        {
+          "client": 0,
+          "scroll": 0
+        },
+        {
+          "client": 950,
+          "scroll": 950
+        }
+      ]
+    },
+    {
+      "page": "laporan",
+      "width": 360,
+      "title": "Laporan Keuangan — Berseri",
+      "url": "http://localhost:8091/admin/laporan?bulan=2026-11",
+      "chartLib": "function",
+      "boxes": [
+        {
+          "hidden": false,
+          "w": 286,
+          "h": 260
+        }
+      ],
+      "canvases": [
+        {
+          "w": 286,
+          "h": 260,
+          "aria": "Grafik Keuntungan per jenis, total 33085"
+        }
+      ],
+      "fallbacks": [
+        true
+      ],
+      "h1": "Laporan Keuangan",
+      "overflow": {
+        "scrollWidth": 360,
+        "innerWidth": 360
+      },
+      "kpiColumns": "328px",
+      "tables": [
+        {
+          "client": 286,
+          "scroll": 507
+        },
+        {
+          "client": 0,
+          "scroll": 0
+        }
+      ]
+    },
+    {
+      "page": "laporan",
+      "width": 768,
+      "title": "Laporan Keuangan — Berseri",
+      "url": "http://localhost:8091/admin/laporan?bulan=2026-11",
+      "chartLib": "function",
+      "boxes": [
+        {
+          "hidden": false,
+          "w": 678,
+          "h": 260
+        }
+      ],
+      "canvases": [
+        {
+          "w": 678,
+          "h": 260,
+          "aria": "Grafik Keuntungan per jenis, total 33085"
+        }
+      ],
+      "fallbacks": [
+        true
+      ],
+      "h1": "Laporan Keuangan",
+      "overflow": {
+        "scrollWidth": 768,
+        "innerWidth": 768
+      },
+      "kpiColumns": "229.328px 229.328px 229.328px",
+      "tables": [
+        {
+          "client": 678,
+          "scroll": 678
+        },
+        {
+          "client": 0,
+          "scroll": 0
+        }
+      ]
+    },
+    {
+      "page": "laporan",
+      "width": 1280,
+      "title": "Laporan Keuangan — Berseri",
+      "url": "http://localhost:8091/admin/laporan?bulan=2026-11",
+      "chartLib": "function",
+      "boxes": [
+        {
+          "hidden": false,
+          "w": 950,
+          "h": 260
+        }
+      ],
+      "canvases": [
+        {
+          "w": 950,
+          "h": 260,
+          "aria": "Grafik Keuntungan per jenis, total 33085"
+        }
+      ],
+      "fallbacks": [
+        true
+      ],
+      "h1": "Laporan Keuangan",
+      "overflow": {
+        "scrollWidth": 1280,
+        "innerWidth": 1280
+      },
+      "kpiColumns": "236px 236px 236px 236px",
+      "tables": [
+        {
+          "client": 950,
+          "scroll": 950
+        },
+        {
+          "client": 0,
+          "scroll": 0
+        }
+      ]
+    },
+    {
+      "page": "stok",
+      "width": 360,
+      "title": "Stok Gudang — Berseri",
+      "url": "http://localhost:8091/admin/stok",
+      "chartLib": "undefined",
+      "boxes": [],
+      "canvases": [],
+      "fallbacks": [],
+      "h1": "Stok gudang",
+      "overflow": {
+        "scrollWidth": 360,
+        "innerWidth": 360
+      },
+      "kpiColumns": null,
+      "tables": [
+        {
+          "client": 286,
+          "scroll": 415
+        }
+      ]
+    },
+    {
+      "page": "stok",
+      "width": 768,
+      "title": "Stok Gudang — Berseri",
+      "url": "http://localhost:8091/admin/stok",
+      "chartLib": "undefined",
+      "boxes": [],
+      "canvases": [],
+      "fallbacks": [],
+      "h1": "Stok gudang",
+      "overflow": {
+        "scrollWidth": 768,
+        "innerWidth": 768
+      },
+      "kpiColumns": null,
+      "tables": [
+        {
+          "client": 678,
+          "scroll": 678
+        }
+      ]
+    },
+    {
+      "page": "stok",
+      "width": 1280,
+      "title": "Stok Gudang — Berseri",
+      "url": "http://localhost:8091/admin/stok",
+      "chartLib": "undefined",
+      "boxes": [],
+      "canvases": [],
+      "fallbacks": [],
+      "h1": "Stok gudang",
+      "overflow": {
+        "scrollWidth": 1280,
+        "innerWidth": 1280
+      },
+      "kpiColumns": null,
+      "tables": [
+        {
+          "client": 950,
+          "scroll": 950
+        }
+      ]
+    },
+    {
+      "page": "pengaturan",
+      "width": 360,
+      "title": "Pengaturan — Berseri",
+      "url": "http://localhost:8091/admin/pengaturan",
+      "chartLib": "undefined",
+      "boxes": [],
+      "canvases": [],
+      "fallbacks": [],
+      "h1": "Pengaturan Bank Sampah",
+      "overflow": {
+        "scrollWidth": 360,
+        "innerWidth": 360
+      },
+      "kpiColumns": null,
+      "tables": []
+    },
+    {
+      "page": "pengaturan",
+      "width": 768,
+      "title": "Pengaturan — Berseri",
+      "url": "http://localhost:8091/admin/pengaturan",
+      "chartLib": "undefined",
+      "boxes": [],
+      "canvases": [],
+      "fallbacks": [],
+      "h1": "Pengaturan Bank Sampah",
+      "overflow": {
+        "scrollWidth": 768,
+        "innerWidth": 768
+      },
+      "kpiColumns": null,
+      "tables": []
+    },
+    {
+      "page": "pengaturan",
+      "width": 1280,
+      "title": "Pengaturan — Berseri",
+      "url": "http://localhost:8091/admin/pengaturan",
+      "chartLib": "undefined",
+      "boxes": [],
+      "canvases": [],
+      "fallbacks": [],
+      "h1": "Pengaturan Bank Sampah",
+      "overflow": {
+        "scrollWidth": 1280,
+        "innerWidth": 1280
+      },
+      "kpiColumns": null,
+      "tables": []
+    }
+  ]
+}
