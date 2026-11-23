@@ -128,4 +128,13 @@ func TestGagalMemetakanStatus(t *testing.T) {
 	if rec.Code != http.StatusConflict {
 		t.Fatalf("status = %d, mau 409", rec.Code)
 	}
+
+	rec = httptest.NewRecorder()
+	r.Gagal(rec, req, &http.MaxBytesError{Limit: 1 << 20})
+	if rec.Code != http.StatusRequestEntityTooLarge {
+		t.Fatalf("status = %d, mau 413", rec.Code)
+	}
+	if !strings.Contains(rec.Body.String(), "1 MB") {
+		t.Fatalf("halaman 413 tidak memuat batas ukuran")
+	}
 }

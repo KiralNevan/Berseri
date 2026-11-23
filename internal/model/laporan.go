@@ -76,6 +76,7 @@ type LaporanView struct {
 	TotalHPP        decimal.Decimal
 	TotalLaba       decimal.Decimal
 	TotalMargin     decimal.Decimal
+	TanggalCetak    time.Time
 	ChartLaba       template.JS
 }
 
