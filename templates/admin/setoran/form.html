@@ -1,0 +1,162 @@
+{{define "content"}}
+<link rel="stylesheet" href="/static/css/gudang.css">
+<link rel="stylesheet" href="/static/css/ledger.css">
+
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Transaksi</p>
+    <h2 class="page-title">Catat setoran</h2>
+    <p class="page-lead">Catat setoran sampah nasabah. Harga beli dikunci saat simpan dan tunggakan dipotong otomatis.</p>
+  </div>
+</section>
+
+{{if .Error}}
+<div class="flash flash-error" role="alert">
+  <span class="flash-dot" aria-hidden="true"></span>
+  <p>{{.Error}}</p>
+</div>
+{{end}}
+
+<form method="post" action="/admin/setoran" class="form-split form-split-wide" data-setoran>
+  <section class="card card-panel" aria-labelledby="judul-form-setoran" data-setoran-rows data-max="50">
+    <h3 class="card-title" id="judul-form-setoran">Data setoran</h3>
+
+    <div class="grid-3">
+      <div class="field">
+        <label for="no_setoran">No. setoran (pratinjau)</label>
+        <input id="no_setoran" type="text" value="{{.NoSetoran}}" readonly>
+      </div>
+      <div class="field">
+        <label for="tanggal">Tanggal</label>
+        <input id="tanggal" name="tanggal" type="date" value="{{.Form.Tanggal}}">
+        {{with index .FieldErrs "tanggal"}}<p class="field-error">{{.}}</p>{{end}}
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="nasabah_id">Nasabah</label>
+      <select id="nasabah_id" name="nasabah_id" required>
+        <option value="">Pilih nasabah aktif</option>
+        {{$nasabahDipilih := .Form.NasabahID}}
+        {{range .Nasabah}}
+        <option value="{{.ID}}" data-saldo="{{.Saldo}}" data-tunggakan="{{.Tunggakan}}"{{if eq (printf "%d" .ID) $nasabahDipilih}} selected{{end}}>{{.NoInduk}} — {{.Nama}}</option>
+        {{end}}
+      </select>
+      {{with index .FieldErrs "nasabah_id"}}<p class="field-error">{{.}}</p>{{end}}
+    </div>
+
+    <div class="nasabah-badge-row" aria-live="polite">
+      <span class="badge badge-info" data-nasabah-saldo>Saldo: {{rupiah .Ringkasan.SaldoSebelum}}</span>
+      <span class="badge badge-warning" data-nasabah-tunggakan>Tunggakan: {{rupiah .Ringkasan.TunggakanSebelum}}</span>
+    </div>
+
+    <div class="line-head has-setoran" aria-hidden="true">
+      <span>Jenis sampah</span><span>Berat (kg)</span><span class="num">Harga/kg</span><span class="num">Subtotal</span><span></span>
+    </div>
+
+    <div data-row-list>
+      {{range .Form.Baris}}
+      <div class="line-row has-setoran" data-row>
+        <div class="field">
+          <select name="jenis_sampah_id" aria-label="Jenis sampah">
+            <option value="">Pilih jenis sampah</option>
+            {{$dipilih := .JenisID}}
+            {{range $.Jenis}}
+            <option value="{{.ID}}" data-harga="{{.HargaBeli}}"{{if eq (printf "%d" .ID) $dipilih}} selected{{end}}>{{.Kode}} — {{.Nama}} ({{rupiah .HargaBeli}}/kg)</option>
+            {{end}}
+          </select>
+        </div>
+        <div class="field">
+          <input name="berat_kg" type="text" inputmode="decimal" autocomplete="off" aria-label="Berat (kg)" placeholder="0,00" value="{{.BeratKg}}">
+        </div>
+        <div class="line-calc" data-row-harga>—</div>
+        <div class="line-calc" data-row-subtotal>Rp 0</div>
+        <button class="btn btn-secondary btn-sm line-remove" type="button" data-remove-row aria-label="Hapus baris">&times;</button>
+      </div>
+      {{end}}
+    </div>
+
+    <template data-row-template>
+      <div class="line-row has-setoran" data-row>
+        <div class="field">
+          <select name="jenis_sampah_id" aria-label="Jenis sampah">
+            <option value="">Pilih jenis sampah</option>
+            {{range .Jenis}}
+            <option value="{{.ID}}" data-harga="{{.HargaBeli}}">{{.Kode}} — {{.Nama}} ({{rupiah .HargaBeli}}/kg)</option>
+            {{end}}
+          </select>
+        </div>
+        <div class="field">
+          <input name="berat_kg" type="text" inputmode="decimal" autocomplete="off" aria-label="Berat (kg)" placeholder="0,00">
+        </div>
+        <div class="line-calc" data-row-harga>—</div>
+        <div class="line-calc" data-row-subtotal>Rp 0</div>
+        <button class="btn btn-secondary btn-sm line-remove" type="button" data-remove-row aria-label="Hapus baris">&times;</button>
+      </div>
+    </template>
+
+    <button class="btn btn-secondary btn-sm line-add" type="button" data-add-row>+ Tambah baris</button>
+
+    <div class="field">
+      <label for="catatan">Catatan (opsional)</label>
+      <input id="catatan" name="catatan" type="text" maxlength="255" placeholder="Contoh: Setoran mingguan RT 02" value="{{.Form.Catatan}}">
+      {{with index .FieldErrs "catatan"}}<p class="field-error">{{.}}</p>{{end}}
+    </div>
+
+    <div class="row-actions">
+      <button class="btn btn-primary" type="submit">Simpan setoran</button>
+      <a class="btn btn-secondary" href="/admin/setoran">Reset formulir</a>
+    </div>
+  </section>
+
+  <aside class="card card-panel summary-sticky" aria-labelledby="judul-ringkasan-setoran">
+    <h3 class="card-title" id="judul-ringkasan-setoran">Ringkasan setoran</h3>
+    <div class="summary" aria-live="polite">
+      <div class="summary-row"><span>Total nilai</span><strong data-sum-total>{{rupiah .Ringkasan.TotalNilai}}</strong></div>
+      <div class="summary-row"><span>Potongan tunggakan</span><strong class="is-negative" data-sum-potongan>{{if .Ringkasan.PotonganTunggakan.IsPositive}}−{{rupiah .Ringkasan.PotonganTunggakan}}{{else}}Rp 0{{end}}</strong></div>
+      <div class="summary-row"><span>Masuk ke saldo</span><strong class="is-positive" data-sum-masuk>{{rupiah .Ringkasan.SaldoMasuk}}</strong></div>
+      <hr class="summary-divider">
+      <div class="summary-row"><span>Saldo sebelum</span><strong data-sum-saldo-sebelum>{{rupiah .Ringkasan.SaldoSebelum}}</strong></div>
+      <div class="summary-row"><span>Saldo sesudah</span><strong data-sum-saldo-sesudah>{{rupiah .Ringkasan.SaldoSesudah}}</strong></div>
+      <div class="summary-row"><span>Sisa tunggakan</span><strong data-sum-sisa-tunggakan>{{rupiah .Ringkasan.TunggakanSesudah}}</strong></div>
+    </div>
+    <p class="field-hint">Nilai setoran dipakai melunasi tunggakan lebih dulu. Angka final dihitung server saat disimpan; baris jenis sampah yang sama digabung otomatis.</p>
+  </aside>
+</form>
+
+<section class="card card-panel" aria-labelledby="judul-riwayat-setoran">
+  <h3 class="card-title" id="judul-riwayat-setoran">Riwayat setoran terbaru</h3>
+  {{if .Riwayat}}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>No. setoran</th>
+          <th>Tanggal</th>
+          <th>Nasabah</th>
+          <th class="num">Total</th>
+          <th class="num">Potong tunggakan</th>
+          <th class="num">Masuk saldo</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Riwayat}}
+        <tr>
+          <td><a href="/admin/setoran/{{.ID}}">{{.NoSetoran}}</a></td>
+          <td>{{tanggal_panjang .Tanggal}}</td>
+          <td>{{.NasabahNoInduk}} — {{.NasabahNama}}</td>
+          <td class="num">{{rupiah .TotalNilai}}</td>
+          <td class="num">{{rupiah .PotonganTunggakan}}</td>
+          <td class="num is-positive">{{rupiah .SaldoMasuk}}</td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+  <p class="empty-state">Belum ada transaksi setoran.</p>
+  {{end}}
+</section>
+
+<script src="/static/js/setoran.js" defer></script>
+{{end}}

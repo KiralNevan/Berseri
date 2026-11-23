@@ -1,0 +1,129 @@
+{{define "content"}}
+<link rel="stylesheet" href="/static/css/ledger.css">
+
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Beranda Nasabah</p>
+    <h2 class="page-title">Selamat datang, {{.Nasabah.Nama}}!</h2>
+    <p class="page-lead">{{tanggal .TanggalHariIni}} · Ringkasan rekening dan kontribusi sampahmu.</p>
+  </div>
+  <div class="row-actions">
+    <a class="btn btn-accent" href="/nasabah/tabungan">Tarik saldo</a>
+  </div>
+</section>
+
+<div class="grid-3">
+  <article class="card hero-card">
+    <div class="saldo-row">
+      <p class="card-label">No. Rekening {{.Nasabah.NoInduk}}</p>
+      <button class="btn-ghost-light" type="button" data-saldo-toggle aria-pressed="false">Sembunyikan</button>
+    </div>
+    <p class="hero-value" data-saldo-value>{{rupiah .Nasabah.Saldo}}</p>
+    <p class="hero-foot">
+      <span class="badge {{if .Nasabah.Aktif}}badge-success{{else}}badge-neutral{{end}}">{{.Nasabah.LabelStatus}}</span>
+      {{if .Nasabah.Tunggakan.IsPositive}}
+      <span class="hero-meta">Tunggakan: {{rupiah .Nasabah.Tunggakan}}</span>
+      {{else}}
+      <span class="hero-meta">Tidak ada tunggakan</span>
+      {{end}}
+    </p>
+  </article>
+
+  <article class="card">
+    <p class="card-label">Total Sampah Disetor</p>
+    <p class="card-value">{{kg .TotalSampahKg}}</p>
+    <p class="card-meta">Akumulasi seluruh setoran tercatat</p>
+  </article>
+
+  <article class="card">
+    <p class="card-label">Total Poin</p>
+    <p class="card-value" title="Segera hadir">—</p>
+    <p class="card-meta">Segera hadir</p>
+  </article>
+</div>
+
+<section class="card card-panel" aria-labelledby="judul-kontribusi">
+  <div class="card-head">
+    <h3 id="judul-kontribusi">Kontribusi Anda ({{.Tahun}})</h3>
+    <form class="filter-form" method="get" action="/nasabah/beranda">
+      <div class="field">
+        <label for="tahun">Tahun</label>
+        <select id="tahun" name="tahun">
+          {{$dipilih := .Tahun}}
+          {{range .DaftarTahun}}
+          <option value="{{.}}"{{if eq . $dipilih}} selected{{end}}>{{.}}</option>
+          {{end}}
+        </select>
+      </div>
+      <button class="btn btn-secondary btn-sm" type="submit">Tampilkan</button>
+    </form>
+  </div>
+
+  <div class="chart-box" data-chart-box hidden>
+    <canvas data-chart-canvas="chart-kontribusi" height="240" aria-label="Grafik kontribusi sampah 12 bulan"></canvas>
+  </div>
+
+  <div class="table-wrap" data-chart-fallback="chart-kontribusi">
+    <table aria-label="Kontribusi sampah per bulan">
+      <thead>
+        <tr><th>Bulan</th><th class="num">Berat disetor</th></tr>
+      </thead>
+      <tbody>
+        {{range .SeriKontribusi}}
+        <tr><td>{{.Label}} {{$.Tahun}}</td><td class="num">{{kg .Berat}}</td></tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+
+  <script type="application/json" id="chart-kontribusi">{{.ChartKontribusi}}</script>
+</section>
+
+<section class="card card-panel" aria-labelledby="judul-aktivitas">
+  <div class="card-head">
+    <h3 id="judul-aktivitas">Aktivitas Terakhir</h3>
+    <a href="/nasabah/tabungan">Lihat Semua</a>
+  </div>
+
+  {{if .Aktivitas}}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Tanggal</th>
+          <th>No. Setoran</th>
+          <th>Jenis sampah</th>
+          <th class="num">Berat</th>
+          <th class="num">Nilai</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Aktivitas}}
+        <tr>
+          <td>{{tanggal .Tanggal}}</td>
+          <td>{{.NoSetoran}}</td>
+          <td>{{if .RingkasJenis}}{{.RingkasJenis}}{{else}}—{{end}}</td>
+          <td class="num">{{kg .TotalBeratKg}}</td>
+          <td class="num is-positive">{{rupiah .TotalNilai}}</td>
+          <td>
+            {{if .PotonganTunggakan.IsPositive}}
+            <span class="badge badge-warning">Potong tunggakan {{rupiah .PotonganTunggakan}}</span>
+            {{else}}
+            <span class="badge badge-success">Masuk saldo</span>
+            {{end}}
+          </td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+  <p class="empty-state">Belum ada setoran. Mulai setor sampah pertamamu!</p>
+  {{end}}
+</section>
+
+<script src="/static/vendor/chart.umd.min.js" defer></script>
+<script src="/static/js/charts.js" defer></script>
+<script src="/static/js/setoran.js" defer></script>
+{{end}}

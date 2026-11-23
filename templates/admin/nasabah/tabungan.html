@@ -1,0 +1,140 @@
+{{define "content"}}
+<link rel="stylesheet" href="/static/css/ledger.css">
+
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Nasabah · {{.Nasabah.NoInduk}}</p>
+    <h2 class="page-title">Buku tabungan — {{.Nasabah.Nama}}</h2>
+    <p class="page-lead">
+      <span class="badge {{if .Nasabah.Aktif}}badge-success{{else}}badge-neutral{{end}}">{{.Nasabah.LabelStatus}}</span>
+      Pantau riwayat mutasi dan proses penarikan saldo atas nama nasabah.
+    </p>
+  </div>
+  <div class="row-actions">
+    <a class="btn btn-secondary" href="{{.BackURL}}">Kembali ke detail</a>
+  </div>
+</section>
+
+{{if .Error}}
+<div class="flash flash-error" role="alert">
+  <span class="flash-dot" aria-hidden="true"></span>
+  <p>{{.Error}}</p>
+</div>
+{{end}}
+
+<div class="grid-3">
+  <article class="card hero-card">
+    <p class="card-label">Saldo tabungan</p>
+    <p class="hero-value">{{rupiah .Nasabah.Saldo}}</p>
+    <p class="hero-foot">
+      <span class="badge badge-success">{{.Nasabah.NoInduk}}</span>
+      <span class="hero-meta">Sisa minimum: {{rupiah .MinSaldo}}</span>
+    </p>
+  </article>
+  <article class="card">
+    <p class="card-label">Tunggakan iuran</p>
+    <p class="card-value">{{rupiah .Nasabah.Tunggakan}}</p>
+    <p class="card-meta">Dipotong otomatis saat setoran berikutnya</p>
+  </article>
+  <article class="card">
+    <p class="card-label">Status akun</p>
+    <p class="card-value">{{.Nasabah.LabelStatus}}</p>
+    <p class="card-meta">Terdaftar {{tanggal .Nasabah.CreatedAt}}</p>
+  </article>
+</div>
+
+<section class="card card-panel" aria-labelledby="judul-tarik-admin">
+  <h3 class="card-title" id="judul-tarik-admin">Tarik saldo atas nama nasabah</h3>
+  <form method="post" action="{{.TarikAction}}">
+    <div class="grid-3">
+      <div class="field">
+        <label for="nominal">Nominal penarikan (Rp)</label>
+        <input id="nominal" name="nominal" type="text" inputmode="decimal" autocomplete="off" required placeholder="Contoh: 20000" value="{{.Form.Nominal}}">
+        {{with index .Errors "nominal"}}<p class="field-error">{{.}}</p>{{end}}
+      </div>
+      <div class="field">
+        <label for="metode">Metode pencairan</label>
+        <select id="metode" name="metode" required>
+          <option value="tunai"{{if or (eq .Form.Metode "") (eq .Form.Metode "tunai")}} selected{{end}}>Tunai</option>
+          <option value="bank"{{if eq .Form.Metode "bank"}} selected{{end}}>Transfer Bank</option>
+          <option value="e-wallet"{{if eq .Form.Metode "e-wallet"}} selected{{end}}>E-Wallet</option>
+        </select>
+        {{with index .Errors "metode"}}<p class="field-error">{{.}}</p>{{end}}
+      </div>
+      <div class="field">
+        <label for="keterangan">Catatan (opsional)</label>
+        <input id="keterangan" name="keterangan" type="text" maxlength="255" placeholder="Contoh: Pencairan tunai di sekretariat" value="{{.Form.Keterangan}}">
+        {{with index .Errors "keterangan"}}<p class="field-error">{{.}}</p>{{end}}
+      </div>
+    </div>
+    <p class="field-hint">Sisa saldo setelah penarikan minimal {{rupiah .MinSaldo}}.</p>
+    <div class="row-actions">
+      <button class="btn btn-primary" type="submit">Proses penarikan</button>
+    </div>
+  </form>
+</section>
+
+<section class="card card-panel" aria-labelledby="judul-riwayat-mutasi">
+  <h3 class="card-title" id="judul-riwayat-mutasi">Riwayat mutasi saldo</h3>
+
+  <form class="filter-form" method="get" action="{{.FilterURL}}">
+    <div class="field">
+      <label for="bulan">Bulan (YYYY-MM)</label>
+      <input id="bulan" name="bulan" type="month" value="{{.Filter.Bulan}}">
+    </div>
+    <div class="field">
+      <label for="tipe">Jenis mutasi</label>
+      <select id="tipe" name="tipe">
+        <option value=""{{if eq .Filter.Tipe ""}} selected{{end}}>Semua</option>
+        <option value="setoran"{{if eq .Filter.Tipe "setoran"}} selected{{end}}>Setoran</option>
+        <option value="tarik"{{if eq .Filter.Tipe "tarik"}} selected{{end}}>Penarikan</option>
+        <option value="iuran_bulanan"{{if eq .Filter.Tipe "iuran_bulanan"}} selected{{end}}>Iuran bulanan</option>
+        <option value="bayar_tunggakan"{{if eq .Filter.Tipe "bayar_tunggakan"}} selected{{end}}>Bayar tunggakan</option>
+      </select>
+    </div>
+    <button class="btn btn-secondary" type="submit">Terapkan</button>
+    {{if or .Filter.Bulan .Filter.Tipe}}
+    <a class="btn btn-secondary" href="{{.FilterURL}}">Reset</a>
+    {{end}}
+  </form>
+
+  {{if .Halaman.Data}}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Tanggal</th>
+          <th>Jenis</th>
+          <th>Keterangan</th>
+          <th class="num">Nominal</th>
+          <th class="num">Saldo akhir</th>
+          <th class="num">Tunggakan akhir</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Halaman.Data}}
+        <tr>
+          <td>{{tanggal_panjang .CreatedAt}}</td>
+          <td>{{.LabelTipe}}{{if .Metode}} · {{.LabelMetode}}{{end}}</td>
+          <td>{{if .Keterangan}}{{.Keterangan}}{{else}}—{{end}}</td>
+          <td class="num {{if .Nominal.IsNegative}}is-negative{{else}}is-positive{{end}}">{{rupiah .Nominal}}</td>
+          <td class="num">{{rupiah .SaldoAkhir}}</td>
+          <td class="num">{{rupiah .TunggakanAkhir}}</td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+
+  <nav class="row-actions" aria-label="Halaman mutasi tabungan">
+    <p class="card-meta">Halaman {{.Halaman.Page}} dari {{.Halaman.TotalHalaman}} · {{.Halaman.Total}} mutasi</p>
+    {{if .PrevURL}}<a class="btn btn-secondary btn-sm" href="{{.PrevURL}}">Sebelumnya</a>{{end}}
+    {{if .NextURL}}<a class="btn btn-secondary btn-sm" href="{{.NextURL}}">Berikutnya</a>{{end}}
+  </nav>
+  {{else}}
+  <p class="empty-state">
+    {{if or .Filter.Bulan .Filter.Tipe}}Tidak ada mutasi pada filter yang dipilih.{{else}}Belum ada mutasi saldo untuk nasabah ini.{{end}}
+  </p>
+  {{end}}
+</section>
+{{end}}
