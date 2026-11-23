@@ -87,11 +87,35 @@ func buatRouter(cfg config.Config, db *sql.DB, renderer *handler.Renderer, userR
 	pengaturanHandler := &handler.PengaturanHandler{Svc: pengaturanSvc, R: renderer}
 
 	// Data master (anggota B): nasabah, jenis sampah, profil & layanan nasabah.
-	nasabahSvc := &service.NasabahService{DB: db, Repo: &repository.NasabahRepo{DB: db}, Nomor: gudangRepo}
-	sampahSvc := &service.SampahService{DB: db, Repo: &repository.SampahRepo{DB: db}}
+	nasabahRepo := &repository.NasabahRepo{DB: db}
+	sampahRepo := &repository.SampahRepo{DB: db}
+	nasabahSvc := &service.NasabahService{DB: db, Repo: nasabahRepo, Nomor: gudangRepo}
+	sampahSvc := &service.SampahService{DB: db, Repo: sampahRepo}
 	nasabahAdmin := &handler.NasabahAdminHandler{R: renderer, Svc: nasabahSvc}
 	sampahAdmin := &handler.SampahAdminHandler{R: renderer, Svc: sampahSvc}
 	nasabahMandiri := &handler.NasabahMandiriHandler{R: renderer, Svc: nasabahSvc, Jenis: sampahSvc, Pengaturan: pengaturanSvc}
+
+	// Ledger saldo (anggota C): setoran, penarikan, iuran, tabungan & beranda nasabah.
+	counterRepo := repository.CounterRepo{}
+	mutasiRepo := &repository.MutasiRepo{DB: db}
+	setoranRepo := &repository.SetoranRepo{DB: db}
+	setoranSvc := &service.SetoranService{
+		Tx: service.TxDari(db), DB: db,
+		Setoran: setoranRepo, Nasabah: nasabahRepo, Sampah: sampahRepo,
+		Mutasi: mutasiRepo, Counter: counterRepo, Loc: cfg.AppTZ,
+	}
+	tabunganSvc := &service.TabunganService{
+		Tx: service.TxDari(db), Nasabah: nasabahRepo, Mutasi: mutasiRepo,
+		Pengaturan: pengaturanSvc, Loc: cfg.AppTZ,
+	}
+	iuranSvc := &service.IuranService{
+		Tx: service.TxDari(db), DB: db, Nasabah: nasabahRepo,
+		Iuran: mutasiRepo, Pengaturan: pengaturanSvc,
+	}
+	setoranHandler := &handler.SetoranHandler{R: renderer, Svc: setoranSvc}
+	tabunganHandler := &handler.TabunganHandler{R: renderer, Svc: tabunganSvc}
+	iuranHandler := &handler.IuranHandler{R: renderer, Svc: iuranSvc}
+	cronHandler := &handler.CronHandler{Svc: iuranSvc, Secret: cfg.CronSecret, Loc: cfg.AppTZ}
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", halaman.Beranda)
@@ -109,6 +133,10 @@ func buatRouter(cfg config.Config, db *sql.DB, renderer *handler.Renderer, userR
 	nasabahAdmin.Routes(mux)
 	sampahAdmin.Routes(mux)
 	nasabahMandiri.Routes(mux)
+	setoranHandler.Routes(mux)
+	tabunganHandler.Routes(mux)
+	iuranHandler.Routes(mux)
+	cronHandler.Routes(mux)
 
 	return mux
 }

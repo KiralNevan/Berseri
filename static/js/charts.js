@@ -2,9 +2,10 @@
   "use strict";
 
   var KONFIGURASI = {
-    "chart-setoran": { label: "Setoran (kg)", satuan: "kg", horizontal: false },
-    "chart-stok": { label: "Stok per jenis (kg)", satuan: "kg", horizontal: true },
-    "chart-laba": { label: "Keuntungan per jenis", satuan: "Rp", horizontal: false }
+    "chart-setoran": { label: "Setoran (kg)", satuan: "kg", horizontal: false, type: "bar" },
+    "chart-stok": { label: "Stok per jenis (kg)", satuan: "kg", horizontal: true, type: "bar" },
+    "chart-laba": { label: "Keuntungan per jenis", satuan: "Rp", horizontal: false, type: "bar" },
+    "chart-kontribusi": { label: "Kontribusi sampah (kg)", satuan: "kg", horizontal: false, type: "line" }
   };
 
   var HIJAU = "#0b6b3a";
@@ -118,17 +119,27 @@
       wadah.hidden = false;
     }
     try {
+      var dataset = cfg.type === "line" ? {
+        data: data.values,
+        borderColor: HIJAU,
+        backgroundColor: "rgba(11, 107, 58, 0.12)",
+        fill: true,
+        tension: 0.25,
+        pointRadius: 4,
+        pointBackgroundColor: HIJAU
+      } : {
+        data: data.values,
+        backgroundColor: warnaBar(data.values.length, sorot),
+        borderRadius: 6,
+        maxBarThickness: cfg.horizontal ? 24 : 36,
+        borderSkipped: false
+      };
+
       new window.Chart(kanvas.getContext("2d"), {
-        type: "bar",
+        type: cfg.type || "bar",
         data: {
           labels: data.labels,
-          datasets: [{
-            data: data.values,
-            backgroundColor: warnaBar(data.values.length, sorot),
-            borderRadius: 6,
-            maxBarThickness: cfg.horizontal ? 24 : 36,
-            borderSkipped: false
-          }]
+          datasets: [dataset]
         },
         options: buatOpsi(cfg)
       });

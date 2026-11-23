@@ -1,0 +1,109 @@
+{{define "content"}}
+<link rel="stylesheet" href="/static/css/ledger.css">
+
+<div class="print-only print-header">
+  <h1>Bukti Setoran {{.Setoran.NoSetoran}}</h1>
+  <p>Bank Sampah Berseri</p>
+  <p>Nasabah: {{.Setoran.NasabahNoInduk}} — {{.Setoran.NasabahNama}} · {{tanggal_panjang .Setoran.Tanggal}}</p>
+</div>
+
+<section class="page-head no-print">
+  <div>
+    <p class="eyebrow">Setoran</p>
+    <h2 class="page-title">{{.Setoran.NoSetoran}}</h2>
+    <p class="page-lead">{{.Setoran.NasabahNoInduk}} — {{.Setoran.NasabahNama}} · {{tanggal_panjang .Setoran.Tanggal}}</p>
+  </div>
+  <div class="row-actions">
+    <a class="btn btn-primary" href="/admin/setoran">Setoran baru</a>
+    <a class="btn btn-secondary" href="/admin/nasabah/{{.Setoran.NasabahID}}/tabungan">Buku tabungan</a>
+    <button class="btn btn-secondary" type="button" data-print>Cetak bukti</button>
+  </div>
+</section>
+
+<div class="grid-3">
+  <article class="card">
+    <p class="card-label">Total nilai setoran</p>
+    <p class="card-value">{{rupiah .Setoran.TotalNilai}}</p>
+  </article>
+  <article class="card">
+    <p class="card-label">Potongan tunggakan</p>
+    <p class="card-value">{{rupiah .Setoran.PotonganTunggakan}}</p>
+  </article>
+  <article class="card">
+    <p class="card-label">Masuk ke saldo</p>
+    <p class="card-value is-positive">{{rupiah .Setoran.SaldoMasuk}}</p>
+  </article>
+</div>
+
+<section class="card card-panel" aria-labelledby="judul-detail-item">
+  <h3 class="card-title" id="judul-detail-item">Rincian sampah disetor</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Kode</th>
+          <th>Jenis sampah</th>
+          <th class="num">Berat</th>
+          <th class="num">Harga/kg (snapshot)</th>
+          <th class="num">Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Setoran.Detail}}
+        <tr>
+          <td>{{.JenisKode}}</td>
+          <td>{{.JenisNama}}</td>
+          <td class="num">{{kg .BeratKg}}</td>
+          <td class="num">{{rupiah .HargaPerKg}}</td>
+          <td class="num">{{rupiah .Subtotal}}</td>
+        </tr>
+        {{end}}
+      </tbody>
+      <tfoot>
+        <tr class="report-total">
+          <td colspan="4">Total</td>
+          <td class="num">{{rupiah .Setoran.TotalNilai}}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  {{if .Setoran.Catatan}}
+  <p class="card-meta">Catatan: {{.Setoran.Catatan}}</p>
+  {{end}}
+  <p class="field-hint">Harga beli di atas dikunci saat setoran dicatat dan tidak berubah walau harga master diperbarui.</p>
+</section>
+
+<section class="card card-panel" aria-labelledby="judul-mutasi-setoran">
+  <h3 class="card-title" id="judul-mutasi-setoran">Mutasi saldo terkait</h3>
+  {{if .Setoran.Mutasi}}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Waktu</th>
+          <th>Tipe</th>
+          <th>Keterangan</th>
+          <th class="num">Nominal</th>
+          <th class="num">Saldo akhir</th>
+          <th class="num">Tunggakan akhir</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Setoran.Mutasi}}
+        <tr>
+          <td>{{tanggal_panjang .CreatedAt}}</td>
+          <td>{{.LabelTipe}}</td>
+          <td>{{if .Keterangan}}{{.Keterangan}}{{else}}—{{end}}</td>
+          <td class="num {{if .Nominal.IsNegative}}is-negative{{else}}is-positive{{end}}">{{rupiah .Nominal}}</td>
+          <td class="num">{{rupiah .SaldoAkhir}}</td>
+          <td class="num">{{rupiah .TunggakanAkhir}}</td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+  <p class="empty-state">Tidak ada mutasi terkait.</p>
+  {{end}}
+</section>
+{{end}}
