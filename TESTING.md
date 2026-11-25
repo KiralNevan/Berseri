@@ -48,6 +48,8 @@ SET FOREIGN_KEY_CHECKS = 1;
 
 Gunakan `t.Cleanup` atau helper `setupTestDB(t)` yang menjalankan truncate sebelum test. **Jangan** menjalankan test DB secara paralel tanpa isolasi; CI memakai `-p 1`.
 
+Tes database gudang (`internal/service/gudang_integration_test.go`, `internal/handler/gudang_integration_test.go`) memakai helper `internal/testutil`. Set `TEST_DB_DSN` (atau `DB_DSN`) ke database yang namanya berakhiran `_test`; tanpa env, tes dilewati. Helper mengosongkan data gudang dan memulihkan 6 jenis seed serta admin id 1 sebelum tiap tes, sehingga aman dijalankan setelah tes lain yang men-TRUNCATE. Jalankan: `go test ./... -count=1 -p 1`.
+
 ## 3. Unit test — aturan bisnis
 
 ### 3.1 Matriks kasus
