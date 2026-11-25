@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -14,8 +15,6 @@ import (
 	"github.com/KiralNevan/Berseri/internal/model"
 	"github.com/KiralNevan/Berseri/internal/service"
 )
-
-// ----------------------------------------------------------------- tiruan
 
 type fakeStokSvc struct {
 	campur, terpilah     []model.StokGudang
@@ -67,8 +66,6 @@ func (f *fakePenjualanSvc) Detail(_ context.Context, id int64) (model.Penjualan,
 	return f.detail, f.detailErr
 }
 
-// ----------------------------------------------------------------- bantu
-
 func stokTiruan() *fakeStokSvc {
 	return &fakeStokSvc{
 		campur: []model.StokGudang{
@@ -90,15 +87,14 @@ func stokTiruan() *fakeStokSvc {
 func waktuHandler() time.Time { return time.Date(2026, 11, 18, 3, 0, 0, 0, time.UTC) }
 
 type paket struct {
-	h   *GudangHandlers
-	pem *fakePemilahanSvc
-	pen *fakePenjualanSvc
-	stk *fakeStokSvc
-	mux *http.ServeMux
+	h      *GudangHandlers
+	pem    *fakePemilahanSvc
+	pen    *fakePenjualanSvc
+	stk    *fakeStokSvc
+	mux    *http.ServeMux
+	userID int64
 }
 
-// siapkan merangkai handler + route dengan middleware admin sungguhan.
-// User admin disuntik lewat header X-Role agar mudah dites.
 func siapkan() *paket {
 	p := &paket{pem: &fakePemilahanSvc{}, pen: &fakePenjualanSvc{}, stk: stokTiruan()}
 	p.h = NewGudangHandlers(newTestRenderer(), p.pem, p.pen, p.stk)
@@ -121,7 +117,7 @@ func (p *paket) layani(method, target string, form url.Values, role string) *htt
 		req = httptest.NewRequest(method, target, nil)
 	}
 	if role != "" {
-		req = req.WithContext(middleware.DenganUser(req.Context(), model.User{ID: 7, Username: "admin", Role: role, Aktif: true}))
+		req = req.WithContext(middleware.DenganUser(req.Context(), model.User{ID: p.idPengguna(), Username: "admin", Role: role, Aktif: true}))
 	}
 	rec := httptest.NewRecorder()
 	p.mux.ServeHTTP(rec, req)
@@ -136,8 +132,6 @@ func harusMemuat(t *testing.T, body string, potongan ...string) {
 		}
 	}
 }
-
-// ----------------------------------------------------------------- route & akses
 
 func TestGudangRoute_AksesPerPeran(t *testing.T) {
 	p := siapkan()
@@ -158,8 +152,6 @@ func TestGudangRoute_AksesPerPeran(t *testing.T) {
 		t.Errorf("POST nasabah: %d dipanggil=%v", rec.Code, p.pem.dipanggil)
 	}
 }
-
-// ----------------------------------------------------------------- pemilahan
 
 func formPemilahanOK() url.Values {
 	return url.Values{
@@ -249,8 +241,6 @@ func TestPemilahan_RiwayatDitampilkan(t *testing.T) {
 	harusMemuat(t, rec.Body.String(), "Botol PET: 20 kg", "Rp 50.000", "18 Nov 2026")
 }
 
-// ----------------------------------------------------------------- penjualan
-
 func formPenjualanOK() url.Values {
 	return url.Values{
 		"nama_pengepul":   {"CV Maju Jaya"},
@@ -330,8 +320,6 @@ func TestPenjualan_DetailTidakAdaJadi404(t *testing.T) {
 	}
 }
 
-// ----------------------------------------------------------------- stok
-
 func TestStok_TampilKPIDanTabel(t *testing.T) {
 	p := siapkan()
 	rec := p.layani("GET", "/admin/stok", nil, model.RoleAdmin)
@@ -364,4 +352,17 @@ func TestStok_QueryDiEscape(t *testing.T) {
 	if strings.Contains(rec.Body.String(), "<script>alert(1)") {
 		t.Errorf("input pengguna tidak ter-escape (XSS)")
 	}
+}
+
+func middlewareAdmin(h http.Handler) http.Handler {
+	return middleware.WajibRole(model.RoleAdmin, h)
+}
+
+func itoa64(n int64) string { return strconv.FormatInt(n, 10) }
+
+func (p *paket) idPengguna() int64 {
+	if p.userID != 0 {
+		return p.userID
+	}
+	return 7
 }
