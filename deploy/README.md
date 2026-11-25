@@ -72,11 +72,14 @@ journalctl -u berseri-iuran.service -n 20
   `EnvironmentFile=` — format file sama seperti `.env.example` di root
   repo (`KEY=value` per baris, tanpa quote).
 - `berseri-iuran.service` memanggil `POST {BASE_URL}/cron/iuran-bulanan`
-  dengan header `X-Cron-Secret` (API.md §11.1). **Endpoint ini milik
-  bagian Pencatatan Setoran & Saldo (Orang C, T3.6) dan belum
-  diimplementasikan di repo ini** — unit & timer di sini sudah siap
-  pakai begitu endpoint tersebut selesai; sebelum itu, pemanggilan akan
-  gagal dengan `404`.
+  dengan header `X-Cron-Secret` (API.md §11.1). Endpoint ini sudah
+  diimplementasikan (Orang C, T3.6) dan terdaftar di `cmd/web/main.go`
+  lewat `cronHandler.Routes`. Otorisasi memakai perbandingan
+  `X-Cron-Secret` secara constant-time; secret kosong atau salah dibalas
+  `401`. Body `{"periode":"YYYY-MM"}`; bila kosong, server memakai bulan
+  berjalan di zona `APP_TZ`. Proses idempoten (SECURITY.md §4.9),
+  sehingga aman dipanggil ulang bila sebelumnya gagal/timeout; sukses
+  dibalas `200` berisi ringkasan JSON.
 - Taruh reverse proxy (Caddy/nginx) di depan `berseri.service` untuk
   TLS; `berseri.service` sendiri hanya listen di `ADDR` (default
   `:8080`, lihat `.env`), bukan port 80/443 langsung.
